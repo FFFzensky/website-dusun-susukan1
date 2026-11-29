@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
+  BookOpen,
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
@@ -21,7 +22,7 @@ import {
 import { Logo } from '../layout/Logo'
 import { IconButton } from '../ui/Button'
 import { SearchInput } from '../ui/Form'
-import { logout, useSession } from '../../lib/auth'
+import { logout, useAuthReady, useSession } from '../../lib/auth'
 import { useTheme } from '../../lib/theme'
 import { useSaran } from '../../data/hooks'
 import { cn } from '../../lib/cn'
@@ -32,6 +33,7 @@ export const menuAdmin: Item[] = [
   { to: '/admin', label: 'Dasbor', icon: LayoutDashboard, end: true },
   { to: '/admin/berita', label: 'Berita', icon: Newspaper },
   { to: '/admin/umkm', label: 'Produk UMKM', icon: ShoppingBag },
+  { to: '/admin/profil', label: 'Profil Dusun', icon: BookOpen },
   { to: '/admin/potensi', label: 'Potensi', icon: Sprout },
   { to: '/admin/penduduk', label: 'Data Penduduk', icon: Users },
   { to: '/admin/galeri', label: 'Galeri', icon: ImageIcon },
@@ -97,8 +99,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           aria-label="Keluar"
           title="Keluar"
           onClick={() => {
-            logout()
-            navigate('/admin/login')
+            logout().then(() => navigate('/admin/login'))
           }}
         >
           <LogOut />
@@ -199,12 +200,20 @@ function BottomNav({ onMore }: { onMore: () => void }) {
 
 export function AdminLayout() {
   const session = useSession()
+  const ready = useAuthReady()
   const loc = useLocation()
   const [drawer, setDrawer] = useState(false)
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [loc.pathname])
 
+  if (!ready) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-page text-body text-fg-secondary" role="status">
+        Memeriksa akun…
+      </div>
+    )
+  }
   if (!session) return <Navigate to="/admin/login" replace state={{ from: loc.pathname }} />
 
   return (

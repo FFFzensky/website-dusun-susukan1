@@ -1,8 +1,9 @@
 import { Image as ImageIcon } from 'lucide-react'
 import { cn } from '../../lib/cn'
+import { useFotoUrl } from '../../lib/media'
 
 type PhotoProps = {
-  /** Path foto asli (mis. "/images/kepala-dusun.jpg"). Kosongkan untuk menampilkan placeholder. */
+  /** Foto: 'media:<id>' (unggahan admin), '/images/…' (folder public), atau URL. Kosong = placeholder. */
   src?: string
   /** Label placeholder, mis. "Foto Kepala Dusun". Juga dipakai sebagai alt text. */
   label?: string
@@ -16,8 +17,13 @@ type PhotoProps = {
  * supaya jelas foto apa yang perlu diisi nanti.
  */
 export function Photo({ src, label, className, rounded = 'rounded-lg', showIcon = true }: PhotoProps) {
+  const url = useFotoUrl(src)
+  if (url) {
+    return <img src={url} alt={label ?? ''} className={cn('object-cover', rounded, className)} loading="lazy" />
+  }
   if (src) {
-    return <img src={src} alt={label ?? ''} className={cn('object-cover', rounded, className)} loading="lazy" />
+    // Foto sedang dimuat dari database
+    return <div aria-busy="true" className={cn('animate-pulse bg-muted', rounded, className)} />
   }
   return (
     <div

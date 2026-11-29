@@ -4,8 +4,7 @@ import { Section } from '../../components/layout/Section'
 import { SearchInput } from '../../components/ui/Form'
 import { NewsCard, ProductCard } from '../../components/ui/Cards'
 import { Badge } from '../../components/ui/Badge'
-import { useBerita, useProduk } from '../../data/hooks'
-import { titikPeta } from '../../data/content'
+import { useBerita, usePeta, useProduk } from '../../data/hooks'
 import { formatTanggal } from '../../lib/format'
 import { Link } from 'react-router-dom'
 
@@ -15,6 +14,7 @@ export default function Cari() {
   const s = q.trim().toLowerCase()
   const [berita] = useBerita()
   const [produk] = useProduk()
+  const [peta] = usePeta()
 
   const hitBerita = s
     ? berita.filter((b) => b.status === 'Terbit' && `${b.judul} ${b.ringkasan} ${b.kategori}`.toLowerCase().includes(s))
@@ -22,7 +22,7 @@ export default function Cari() {
   const hitProduk = s
     ? produk.filter((p) => p.aktif && `${p.nama} ${p.kategori} ${p.pemilik}`.toLowerCase().includes(s))
     : []
-  const hitTempat = s ? titikPeta.filter((t) => `${t.nama} ${t.kategori}`.toLowerCase().includes(s)) : []
+  const hitTempat = s ? peta.titik.filter((t) => `${t.nama} ${t.kategori}`.toLowerCase().includes(s)) : []
   const total = hitBerita.length + hitProduk.length + hitTempat.length
 
   return (

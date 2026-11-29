@@ -5,10 +5,10 @@ import { Section } from '../../components/layout/Section'
 import { Badge } from '../../components/ui/Badge'
 import { SearchInput } from '../../components/ui/Form'
 import { glassCard } from '../../components/ui/Cards'
-import { kategoriPeta, titikPeta } from '../../data/content'
-import { site } from '../../data/site'
+import { kategoriPeta } from '../../data/konten'
+import { usePeta, useSitus } from '../../data/hooks'
 import { cn } from '../../lib/cn'
-import { MapPreview } from './Beranda'
+import { MapPreview } from '../../components/ui/MapPreview'
 
 const iconKategori: Record<string, LucideIcon> = {
   Ibadah: Home,
@@ -22,14 +22,17 @@ const iconKategori: Record<string, LucideIcon> = {
 export default function Peta() {
   const [kat, setKat] = useState('Semua')
   const [q, setQ] = useState('')
-  const [active, setActive] = useState<string>(titikPeta[0].nama)
+  const [peta] = usePeta()
+  const [site] = useSitus()
+  const [pilih, setActive] = useState<string>()
+  const active = pilih ?? peta.titik[0]?.nama
 
   const places = useMemo(() => {
     const s = q.trim().toLowerCase()
-    return titikPeta.filter(
+    return peta.titik.filter(
       (t) => (kat === 'Semua' || t.kategori === kat) && (!s || `${t.nama} ${t.kategori} ${t.rt}`.toLowerCase().includes(s)),
     )
-  }, [kat, q])
+  }, [kat, q, peta.titik])
 
   return (
     <>

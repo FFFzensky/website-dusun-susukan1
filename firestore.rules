@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Aturan keamanan database website Dusun Susukan 1.
+// - Pengunjung boleh MEMBACA konten publik dan MENGIRIM saran / pendaftaran usaha.
+// - Hanya akun yang terdaftar di koleksi `admins/{uid}` yang boleh MENGUBAH data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function str(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    // Daftar admin: dibuat manual lewat Firebase Console, tidak bisa diubah dari website.
+    match /admins/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Berita: publik hanya bisa membaca yang sudah terbit.
+    match /berita/{id} {
+      allow read: if resource.data.status == 'Terbit' || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /produk/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Halaman konten: situs, profil, potensi, kegiatan, peta, penduduk.
+    match /konten/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Foto unggahan admin (data URL terkompresi, maks. ±1 MB per dokumen).
+    match /media/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && str(request.resource.data.data, 1000000);
+      allow delete: if isAdmin();
+    }
+
+    // Saran dari form Kontak: siapa pun boleh mengirim, hanya admin yang boleh membaca.
+    match /saran/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nama', 'kontak', 'pesan', 'tanggal', 'dibaca'])
+        && str(request.resource.data.nama, 80) && request.resource.data.nama.size() > 0
+        && str(request.resource.data.kontak, 30)
+        && str(request.resource.data.pesan, 600) && request.resource.data.pesan.size() > 0
+        && str(request.resource.data.tanggal, 10)
+        && request.resource.data.dibaca == false;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Pendaftaran usaha dari halaman Potensi & UMKM.
+    match /pendaftaran/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['namaUsaha', 'pemilik', 'rt', 'whatsapp', 'produk', 'tanggal'])
+        && str(request.resource.data.namaUsaha, 120) && request.resource.data.namaUsaha.size() > 0
+        && str(request.resource.data.pemilik, 80)
+        && str(request.resource.data.rt, 20)
+        && str(request.resource.data.whatsapp, 30)
+        && str(request.resource.data.produk, 1000)
+        && str(request.resource.data.tanggal, 10);
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

@@ -8,9 +8,7 @@ import { ButtonLink } from '../../components/ui/Button'
 import { NewsCard, glassCard } from '../../components/ui/Cards'
 import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { Tabs } from '../../components/ui/Tabs'
-import { agenda, album } from '../../data/content'
-import { useBerita } from '../../data/hooks'
-import { site } from '../../data/site'
+import { useBerita, useKegiatan, useSitus } from '../../data/hooks'
 import { cn } from '../../lib/cn'
 import { formatTanggal } from '../../lib/format'
 
@@ -30,6 +28,8 @@ const filterTabs = ['Semua', 'Kegiatan', 'Kesehatan', 'Pertanian', 'Pengumuman',
 
 export default function Kabar() {
   const [berita] = useBerita()
+  const [site] = useSitus()
+  const [{ agenda, album }] = useKegiatan()
   const [kat, setKat] = useState<string>('Semua')
   const [page, setPage] = useState(1)
 
@@ -169,9 +169,7 @@ export default function Kabar() {
               {album.map((al) => {
                 const inner = (
                   <>
-                    {al.sampul ? (
-                      <img src={al.sampul} alt="" className="absolute inset-0 size-full object-cover" />
-                    ) : null}
+                    {al.sampul ? <Photo src={al.sampul} rounded="" className="absolute inset-0 size-full" /> : null}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" aria-hidden />
                     <div className="relative flex w-full flex-wrap items-center justify-between gap-2">
                       <span className="text-body font-semibold text-fg-on-dark">{al.judul}</span>

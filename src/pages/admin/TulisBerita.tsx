@@ -11,7 +11,7 @@ import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { Toast } from '../../components/ui/Modal'
 import { glassCard } from '../../components/ui/Cards'
 import { kategoriBerita, type Berita } from '../../data/content'
-import { useBerita } from '../../data/hooks'
+import { useSemuaBerita } from '../../data/hooks'
 import { newId } from '../../lib/store'
 import { cn } from '../../lib/cn'
 
@@ -26,7 +26,7 @@ function ringkas(isi: string) {
 export default function TulisBerita() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [berita, setBerita] = useBerita()
+  const [berita, setBerita] = useSemuaBerita()
   const existing = id ? berita.find((b) => b.id === id) : undefined
 
   const [form, setForm] = useState<Berita>(

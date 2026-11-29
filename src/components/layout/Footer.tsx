@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
-import { site } from '../../data/site'
+import { useSitus } from '../../data/hooks'
 import { waLink } from '../../lib/format'
 import { Logo } from './Logo'
+
+const TAHUN = new Date().getFullYear()
 
 const socialBtn =
   'flex size-10 items-center justify-center rounded-full border border-line-glass-dark bg-glass-dark text-fg-on-dark transition hover:bg-white/25'
@@ -16,6 +18,7 @@ const jelajahi = [
 ]
 
 export function Footer() {
+  const [site] = useSitus()
   const k = site.kontak
   return (
     <footer className="bg-brand-strong text-fg-on-dark dark:border-t dark:border-line">
@@ -25,12 +28,16 @@ export function Footer() {
             <Logo onDark />
             <p className="text-body-sm text-fg-on-dark-muted">{site.deskripsi}</p>
             <div className="flex gap-2">
-              <a href={site.sosial.instagram} aria-label="Instagram" className={socialBtn}>
-                <img src="/images/icons/instagram.svg" alt="" width={18} height={18} />
-              </a>
-              <a href={site.sosial.youtube} aria-label="YouTube" className={socialBtn}>
-                <img src="/images/icons/youtube.svg" alt="" width={18} height={18} />
-              </a>
+              {site.sosial.instagram && (
+                <a href={site.sosial.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className={socialBtn}>
+                  <img src="/images/icons/instagram.svg" alt="" width={18} height={18} />
+                </a>
+              )}
+              {site.sosial.youtube && (
+                <a href={site.sosial.youtube} target="_blank" rel="noreferrer" aria-label="YouTube" className={socialBtn}>
+                  <img src="/images/icons/youtube.svg" alt="" width={18} height={18} />
+                </a>
+              )}
               <a href={waLink(k.whatsapp)} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={socialBtn}>
                 <MessageCircle className="size-[18px]" />
               </a>
@@ -65,7 +72,7 @@ export function Footer() {
 
         <div className="flex flex-col gap-2 border-t border-line-glass-dark pt-6 text-body-sm text-fg-on-dark-muted md:flex-row md:justify-between">
           <p>
-            © {site.tahun} {site.namaDusun}, {site.desa}
+            © {TAHUN} {site.namaDusun}, {site.desa}
           </p>
           <p>Dirancang oleh {site.kampusKKN}</p>
         </div>

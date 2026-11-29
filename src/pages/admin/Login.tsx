@@ -4,27 +4,35 @@ import { ArrowRight, Check, Lock, Moon, Sun } from 'lucide-react'
 import { Logo } from '../../components/layout/Logo'
 import { Button, IconButton } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Form'
-import { login, useSession } from '../../lib/auth'
+import { login, useAuthReady, useSession } from '../../lib/auth'
+import { firebaseAktif } from '../../lib/firebase'
 import { useTheme } from '../../lib/theme'
-import { site } from '../../data/site'
+import { useSitus } from '../../data/hooks'
 import { cn } from '../../lib/cn'
 
 export default function Login() {
   const session = useSession()
+  const ready = useAuthReady()
   const navigate = useNavigate()
   const loc = useLocation()
   const { theme, setTheme } = useTheme()
+  const [site] = useSitus()
   const [ingat, setIngat] = useState(true)
   const [error, setError] = useState('')
+  const [proses, setProses] = useState(false)
 
   const from = (loc.state as { from?: string } | null)?.from ?? '/admin'
-  if (session) return <Navigate to={from} replace />
+  if (ready && session) return <Navigate to={from} replace />
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    if (login(String(f.get('user')), String(f.get('pass')), ingat)) navigate(from, { replace: true })
-    else setError('Nama pengguna atau kata sandi salah.')
+    setProses(true)
+    setError('')
+    const err = await login(String(f.get('user')), String(f.get('pass')), ingat)
+    setProses(false)
+    if (err) setError(err)
+    else navigate(from, { replace: true })
   }
 
   return (
@@ -62,7 +70,11 @@ export default function Login() {
             </h1>
             <p className="text-body text-fg-secondary">Khusus pengurus {site.namaDusun}.</p>
           </div>
-          <TextField label="Nama pengguna" name="user" required autoComplete="username" placeholder="admin.susukan1" />
+          {firebaseAktif ? (
+            <TextField label="Email" name="user" type="email" required autoComplete="username" placeholder="admin@email.com" />
+          ) : (
+            <TextField label="Nama pengguna" name="user" required autoComplete="username" placeholder="admin.susukan1" />
+          )}
           <TextField
             label="Kata sandi"
             name="pass"
@@ -89,12 +101,17 @@ export default function Login() {
               Lupa kata sandi?
             </span>
           </div>
-          <Button type="submit" icon={<ArrowRight />} className="w-full">
-            Masuk
+          <Button type="submit" icon={<ArrowRight />} className="w-full" disabled={proses || !ready}>
+            {proses ? 'Memeriksa…' : 'Masuk'}
           </Button>
           <p className="text-center text-body-sm text-fg-secondary">
             Belum punya akun? Hubungi Kepala Dusun untuk dibuatkan akses.
           </p>
+          {!firebaseAktif && (
+            <p className="rounded-md bg-muted px-4 py-3 text-center text-body-sm text-fg-secondary">
+              Mode demo — data hanya tersimpan di browser ini.
+            </p>
+          )}
         </form>
       </div>
     </div>

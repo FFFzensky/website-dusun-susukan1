@@ -10,7 +10,7 @@ import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { Tabs } from '../../components/ui/Tabs'
 import { glassCard } from '../../components/ui/Cards'
 import { kategoriBerita, type Berita } from '../../data/content'
-import { useBerita } from '../../data/hooks'
+import { useSemuaBerita } from '../../data/hooks'
 import { cn } from '../../lib/cn'
 import { formatTanggal } from '../../lib/format'
 
@@ -21,7 +21,7 @@ export const linkIconBtn =
   'flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-glass text-fg transition hover:bg-subtle [&_svg]:size-[18px]'
 
 export default function KelolaBerita() {
-  const [berita, setBerita] = useBerita()
+  const [berita, setBerita] = useSemuaBerita()
   const [params] = useSearchParams()
   const [filter, setFilter] = useState<Filter>('semua')
   const [kat, setKat] = useState('Semua kategori')

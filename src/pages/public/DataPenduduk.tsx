@@ -7,9 +7,8 @@ import { Badge } from '../../components/ui/Badge'
 import { StatCard, glassCard } from '../../components/ui/Cards'
 import { Tabs } from '../../components/ui/Tabs'
 import { BarList, ColumnChart, DataTable, PyramidChart } from '../../components/ui/Charts'
-import { usePenduduk } from '../../data/hooks'
+import { usePenduduk, useSitus } from '../../data/hooks'
 import { totalPenduduk } from '../../data/penduduk'
-import { site } from '../../data/site'
 import { cn } from '../../lib/cn'
 import { formatNumber } from '../../lib/format'
 
@@ -36,6 +35,7 @@ export function Panel({ title, sub, children, className }: { title: string; sub?
 
 export default function DataPenduduk() {
   const [p] = usePenduduk()
+  const [site] = useSitus()
   const [tab, setTab] = useState<RincianKey>('pendidikan')
   const r = p.ringkasan
   const t = totalPenduduk(p)

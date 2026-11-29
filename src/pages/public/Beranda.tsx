@@ -15,9 +15,9 @@ import {
   User,
   Users,
 } from 'lucide-react'
-import { site } from '../../data/site'
-import { galeriBeranda, pengurus, potensi, titikPeta, kategoriPeta } from '../../data/content'
-import { useBerita, usePenduduk, useProduk } from '../../data/hooks'
+import { kategoriPeta } from '../../data/konten'
+import { useBerita, useKegiatan, usePenduduk, usePotensi, useProduk, useProfil, useSitus } from '../../data/hooks'
+import { MapPreview } from '../../components/ui/MapPreview'
 import { totalPenduduk } from '../../data/penduduk'
 import { Section, HeaderRow } from '../../components/layout/Section'
 import { SectionHeader } from '../../components/ui/SectionHeader'
@@ -48,6 +48,7 @@ export default function Beranda() {
 function Hero() {
   const [q, setQ] = useState('')
   const navigate = useNavigate()
+  const [site] = useSitus()
   const submit = (e: FormEvent) => {
     e.preventDefault()
     navigate(`/cari?q=${encodeURIComponent(q.trim())}`)
@@ -56,7 +57,7 @@ function Hero() {
     <section className="relative isolate overflow-hidden bg-brand-strong lg:pb-16">
       {site.heroFoto && (
         <>
-          <img src={site.heroFoto} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+          <Photo src={site.heroFoto} rounded="" className="absolute inset-0 -z-10 size-full" />
           <div className="absolute inset-0 -z-10 bg-black/35" />
         </>
       )}
@@ -149,6 +150,7 @@ function QuickLinks() {
 
 function DalamAngka() {
   const p = usePenduduk()[0]
+  const [site] = useSitus()
   const t = totalPenduduk(p)
   const stats = [
     { icon: <Users />, value: formatNumber(t.jiwa), label: 'Jumlah penduduk' },
@@ -182,11 +184,13 @@ function DalamAngka() {
 }
 
 function Sambutan() {
+  const [site] = useSitus()
+  const k = site.kepalaDusun
   return (
     <Section inner="lg:py-16">
       <div className="flex flex-col items-center gap-10 lg:flex-row lg:gap-16">
         <Photo
-          src={site.kepalaDusun.foto}
+          src={k.foto}
           label="Foto Kepala Dusun"
           rounded="rounded-xl"
           className="aspect-[6/7] w-full max-w-[480px] shrink-0 lg:h-[560px] lg:w-[480px]"
@@ -194,17 +198,13 @@ function Sambutan() {
         <div className="flex flex-1 flex-col items-start gap-8">
           <Badge>Sambutan Kepala Dusun</Badge>
           <p className="font-display text-[22px] leading-[32px] font-bold tracking-[-0.28px] text-fg md:text-[28px] md:leading-[38px]">
-            “Website ini kami hadirkan agar siapa pun dapat mengenal Susukan 1 — tanahnya, warganya, dan semangat
-            gotong royongnya.”
+            “{k.kutipan}”
           </p>
-          <p className="text-body md:text-body-lg text-fg-secondary">
-            Melalui website ini kami ingin memperkenalkan potensi dusun, mempermudah warga mendapatkan informasi, dan
-            mendukung produk UMKM warga. Terima kasih kepada tim KKN yang telah membantu mewujudkannya.
-          </p>
+          <p className="text-body whitespace-pre-line md:text-body-lg text-fg-secondary">{k.sambutan}</p>
           <div className="flex items-center gap-3">
             <span className="h-0.5 w-10 bg-accent" aria-hidden />
             <div>
-              <p className="text-body font-semibold text-fg">{site.kepalaDusun.nama}</p>
+              <p className="text-body font-semibold text-fg">{k.nama}</p>
               <p className="text-body-sm text-fg-secondary">Kepala {site.namaDusun}</p>
             </div>
           </div>
@@ -215,6 +215,12 @@ function Sambutan() {
 }
 
 function PotensiSection() {
+  const [pot] = usePotensi()
+  const u = pot.unggulan
+  const kartu = [
+    { judul: u.kartuJudul, deskripsi: u.kartuDeskripsi, foto: u.foto, fotoLabel: u.fotoLabel },
+    ...pot.daftar,
+  ].slice(0, 3)
   return (
     <Section tone="subtle">
       <HeaderRow
@@ -232,7 +238,7 @@ function PotensiSection() {
         />
       </HeaderRow>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {potensi.map((p) => (
+        {kartu.map((p) => (
           <PotensiCard key={p.judul} title={p.judul} description={p.deskripsi} photo={p.foto} photoLabel={p.fotoLabel} />
         ))}
       </div>
@@ -270,69 +276,13 @@ function ProdukSection() {
               owner={p.pemilik}
               rt={p.rt}
               price={p.harga}
+              priceFrom={p.hargaMulai}
               whatsapp={p.whatsapp}
               photo={p.foto}
             />
           ))}
       </div>
     </Section>
-  )
-}
-
-/**
- * Peta dusun. Kalau `site.mapsEmbedUrl` diisi, tampil iframe Google My Maps.
- * Kalau belum, tampil pratinjau dengan label-label tempat.
- */
-export function MapPreview({
-  className,
-  places = titikPeta.slice(0, 5),
-  active,
-  onSelect,
-  label = 'Embed Google My Maps',
-  children,
-}: {
-  className?: string
-  places?: typeof titikPeta
-  active?: string
-  onSelect?: (nama: string) => void
-  label?: string
-  children?: React.ReactNode
-}) {
-  if (site.mapsEmbedUrl) {
-    return (
-      <iframe
-        title={`Peta ${site.namaDusun}`}
-        src={site.mapsEmbedUrl}
-        className={className}
-        loading="lazy"
-        allowFullScreen
-      />
-    )
-  }
-  return (
-    <div className={`relative overflow-hidden ${className ?? ''}`}>
-      <Photo label={label} rounded="" className="absolute inset-0 size-full" />
-      {places.map((t) => {
-        const on = active === t.nama
-        return (
-          <button
-            type="button"
-            key={t.nama}
-            onClick={() => onSelect?.(t.nama)}
-            style={{ left: `${t.x}%`, top: `${t.y}%` }}
-            className={
-              on
-                ? 'absolute inline-flex items-center gap-2 rounded-full border border-line-glass-dark bg-accent px-3 py-1.5 text-body-sm font-medium whitespace-nowrap text-fg-on-accent shadow-panel'
-                : 'absolute inline-flex items-center gap-2 rounded-full border border-line bg-glass px-3 py-1 text-body-sm font-medium whitespace-nowrap text-fg shadow-panel'
-            }
-          >
-            <span className={on ? 'size-2.5 rounded-full bg-fg-on-accent' : 'size-2.5 rounded-full bg-accent'} aria-hidden />
-            {t.label}
-          </button>
-        )
-      })}
-      {children}
-    </div>
   )
 }
 
@@ -367,6 +317,7 @@ function PetaSection() {
 
 function KabarSection() {
   const [berita] = useBerita()
+  const [site] = useSitus()
   const terbit = berita.filter((b) => b.status === 'Terbit').sort((a, b) => b.tanggal.localeCompare(a.tanggal))
   return (
     <Section>
@@ -402,6 +353,8 @@ function KabarSection() {
 }
 
 function PengurusSection() {
+  const [site] = useSitus()
+  const [profil] = useProfil()
   return (
     <Section tone="subtle">
       <SectionHeader
@@ -412,7 +365,7 @@ function PengurusSection() {
         description={`Kenali pengurus ${site.namaDusun} dan lembaga warganya.`}
       />
       <div className="mt-8 grid grid-cols-2 gap-4 md:mt-12 md:grid-cols-3 md:gap-6 lg:grid-cols-5">
-        {pengurus.map((p, i) => (
+        {profil.pengurusBeranda.map((p, i) => (
           <PersonCard key={i} name={p.nama} role={p.jabatan} photo={p.foto} />
         ))}
       </div>
@@ -421,7 +374,9 @@ function PengurusSection() {
 }
 
 function GaleriSection() {
-  const [a, b, c, d] = galeriBeranda
+  const [keg] = useKegiatan()
+  const kosong = { label: 'Foto galeri', foto: '' }
+  const [a = kosong, b = kosong, c = kosong, d = kosong] = keg.galeriBeranda
   return (
     <Section>
       <HeaderRow
@@ -445,7 +400,8 @@ function GaleriSection() {
   )
 }
 
-export function HubungiCTA() {
+function HubungiCTA() {
+  const [site] = useSitus()
   return (
     <Section inner="lg:py-16">
       <div className="flex flex-col gap-8 rounded-xl bg-brand-strong p-8 md:p-12 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:p-16 dark:border dark:border-line">

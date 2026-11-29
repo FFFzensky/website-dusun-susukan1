@@ -6,38 +6,41 @@ import { Button, ButtonA } from '../../components/ui/Button'
 import { InfoCard, glassCard } from '../../components/ui/Cards'
 import { SelectField, TextArea, TextField } from '../../components/ui/Form'
 import { Toast } from '../../components/ui/Modal'
-import { langkahSurat, nomorPenting } from '../../data/content'
-import { useSaran } from '../../data/hooks'
-import { site } from '../../data/site'
-import { newId } from '../../lib/store'
+import { useSitus } from '../../data/hooks'
+import { tambahItem } from '../../lib/store'
 import { cn } from '../../lib/cn'
 import { waLink } from '../../lib/format'
 
 const jenisPesan = ['Saran', 'Pertanyaan', 'Pengaduan', 'Lainnya'] as const
 
 export default function Kontak() {
+  const [site] = useSitus()
   const k = site.kontak
-  const [, setSaran] = useSaran()
   const [pesan, setPesan] = useState('')
   const [toast, setToast] = useState<string | null>(null)
+  const [kirim, setKirim] = useState(false)
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    setSaran((prev) => [
-      {
-        id: newId(),
-        nama: String(f.get('nama') ?? ''),
-        kontak: String(f.get('wa') ?? ''),
-        pesan: `[${f.get('jenis')}] ${pesan}`,
+    const form = e.currentTarget
+    const f = new FormData(form)
+    setKirim(true)
+    try {
+      await tambahItem('saran', {
+        nama: String(f.get('nama') ?? '').slice(0, 80),
+        kontak: String(f.get('wa') ?? '').slice(0, 30),
+        pesan: `[${f.get('jenis')}] ${pesan}`.slice(0, 520),
         tanggal: new Date().toISOString().slice(0, 10),
         dibaca: false,
-      },
-      ...prev,
-    ])
-    e.currentTarget.reset()
-    setPesan('')
-    setToast('Pesan terkirim. Terima kasih!')
+      })
+      form.reset()
+      setPesan('')
+      setToast('Pesan terkirim. Terima kasih!')
+    } catch {
+      setToast('Gagal mengirim. Periksa koneksi lalu coba lagi.')
+    } finally {
+      setKirim(false)
+    }
   }
 
   return (
@@ -57,10 +60,10 @@ export default function Kontak() {
             </InfoCard>
           </a>
           <InfoCard icon={<MapPin />} title="Alamat">
-            Rumah Kepala Dusun, RT 01, {site.namaDusun}, {site.desa}.
+            {k.alamatLengkap}
           </InfoCard>
           <InfoCard icon={<Clock />} title="Jam layanan">
-            {k.jamLayanan}. Minggu &amp; hari libur tutup.
+            {k.jamLayanan}. {k.jamLayananCatatan}
           </InfoCard>
         </div>
 
@@ -88,7 +91,7 @@ export default function Kontak() {
               placeholder="Tulis pesan Anda di sini…"
               helper={`Maksimal 500 karakter. (${pesan.length}/500)`}
             />
-            <Button type="submit" icon={<Send />} className="self-start">
+            <Button type="submit" icon={<Send />} disabled={kirim} className="self-start">
               Kirim pesan
             </Button>
           </form>
@@ -96,7 +99,7 @@ export default function Kontak() {
           <div className="flex flex-col gap-6 lg:w-[480px] lg:shrink-0">
             <div className={cn(glassCard, 'flex flex-col gap-3 p-6 md:p-8')}>
               <h3 className="text-h3 text-fg">Nomor penting</h3>
-              {nomorPenting.map((n) => (
+              {site.nomorPenting.map((n) => (
                 <div key={n.nama} className="flex items-center gap-3 rounded-md px-3 py-2">
                   <div className="flex min-w-0 flex-1 flex-col text-body-sm">
                     <span className="font-medium text-fg">{n.nama}</span>
@@ -115,7 +118,7 @@ export default function Kontak() {
             <div className={cn(glassCard, 'flex flex-col gap-4 p-6 md:p-8')}>
               <h3 className="text-h3 text-fg">Mengurus surat pengantar</h3>
               <ol className="flex flex-col gap-4">
-                {langkahSurat.map((l, i) => (
+                {site.langkahSurat.map((l, i) => (
                   <li key={l} className="flex items-center gap-3">
                     <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-body-sm font-medium text-fg-on-accent">
                       {i + 1}
@@ -129,6 +132,7 @@ export default function Kontak() {
         </div>
       </Section>
 
+      {site.websiteDesa && (
       <Section inner="pt-0 lg:pt-0">
         <div className="flex flex-col gap-6 rounded-xl bg-brand-strong p-8 md:p-12 lg:flex-row lg:items-center lg:justify-between lg:gap-8 dark:border dark:border-line">
           <div className="flex flex-1 flex-col gap-2">
@@ -147,6 +151,7 @@ export default function Kontak() {
           </ButtonA>
         </div>
       </Section>
+      )}
       <Toast message={toast} onDone={() => setToast(null)} />
     </>
   )

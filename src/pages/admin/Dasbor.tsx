@@ -7,7 +7,7 @@ import { ButtonLink } from '../../components/ui/Button'
 import { StatCard, glassCard } from '../../components/ui/Cards'
 import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { Tabs } from '../../components/ui/Tabs'
-import { useBerita, useProduk, useSaran } from '../../data/hooks'
+import { useSemuaBerita, useProduk, useSaran } from '../../data/hooks'
 import { useSession } from '../../lib/auth'
 import { cn } from '../../lib/cn'
 import { formatNumber, formatTanggal } from '../../lib/format'
@@ -41,7 +41,7 @@ function sapaan() {
 
 export default function Dasbor() {
   const session = useSession()
-  const [berita] = useBerita()
+  const [berita] = useSemuaBerita()
   const [produk] = useProduk()
   const [saran] = useSaran()
   const [rentang, setRentang] = useState<Rentang>('7 hari')

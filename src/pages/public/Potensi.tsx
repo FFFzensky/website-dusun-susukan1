@@ -10,16 +10,16 @@ import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { Tabs } from '../../components/ui/Tabs'
 import { SearchInput, TextArea, TextField } from '../../components/ui/Form'
 import { Modal, Toast } from '../../components/ui/Modal'
-import { kategoriProduk, potensiLain, potensiUnggulan } from '../../data/content'
-import { usePendaftaran, useProduk } from '../../data/hooks'
-import { site } from '../../data/site'
-import { newId } from '../../lib/store'
+import { kategoriProduk } from '../../data/content'
+import { usePotensi, useProduk, useSitus } from '../../data/hooks'
+import { tambahItem } from '../../lib/store'
 import { cn } from '../../lib/cn'
 
 const PAGE = 8
 
 export default function Potensi() {
-  const u = potensiUnggulan
+  const [pot] = usePotensi()
+  const u = pot.unggulan
   return (
     <>
       <PageHero
@@ -53,7 +53,7 @@ export default function Potensi() {
           </div>
         </div>
         <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {potensiLain.map((p) => (
+          {pot.daftar.map((p) => (
             <PotensiCard key={p.judul} title={p.judul} description={p.deskripsi} photo={p.foto} photoLabel={p.fotoLabel} to="/kabar" />
           ))}
         </div>
@@ -142,25 +142,29 @@ function Katalog() {
 function DaftarkanUsaha() {
   const [open, setOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
-  const [, setDaftar] = usePendaftaran()
+  const [site] = useSitus()
+  const [kirim, setKirim] = useState(false)
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    setDaftar((prev) => [
-      {
-        id: newId(),
-        namaUsaha: String(f.get('namaUsaha') ?? ''),
-        pemilik: String(f.get('pemilik') ?? ''),
-        rt: String(f.get('rt') ?? ''),
-        whatsapp: String(f.get('whatsapp') ?? ''),
-        produk: String(f.get('produk') ?? ''),
+    setKirim(true)
+    try {
+      await tambahItem('pendaftaran', {
+        namaUsaha: String(f.get('namaUsaha') ?? '').slice(0, 120),
+        pemilik: String(f.get('pemilik') ?? '').slice(0, 80),
+        rt: String(f.get('rt') ?? '').slice(0, 20),
+        whatsapp: String(f.get('whatsapp') ?? '').slice(0, 30),
+        produk: String(f.get('produk') ?? '').slice(0, 1000),
         tanggal: new Date().toISOString().slice(0, 10),
-      },
-      ...prev,
-    ])
-    setOpen(false)
-    setToast('Terima kasih! Data usaha terkirim ke admin dusun.')
+      })
+      setOpen(false)
+      setToast('Terima kasih! Data usaha terkirim ke admin dusun.')
+    } catch {
+      setToast('Gagal mengirim. Periksa koneksi lalu coba lagi.')
+    } finally {
+      setKirim(false)
+    }
   }
 
   return (
@@ -197,8 +201,8 @@ function DaftarkanUsaha() {
             placeholder="Ceritakan produk Anda dan kisaran harganya…"
             helper="Foto produk bisa dikirim langsung lewat WhatsApp ke admin."
           />
-          <Button type="submit" className="self-start">
-            Kirim pendaftaran
+          <Button type="submit" className="self-start" disabled={kirim}>
+            {kirim ? 'Mengirim…' : 'Kirim pendaftaran'}
           </Button>
         </form>
       </Modal>

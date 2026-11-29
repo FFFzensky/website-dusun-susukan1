@@ -1,7 +1,7 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ThemeProvider } from './lib/theme'
 import { PublicLayout } from './components/layout/PublicLayout'
-import { AdminLayout } from './components/admin/AdminLayout'
 import Beranda from './pages/public/Beranda'
 import Profil from './pages/public/Profil'
 import DataPenduduk from './pages/public/DataPenduduk'
@@ -12,20 +12,27 @@ import KabarDetail from './pages/public/KabarDetail'
 import Kontak from './pages/public/Kontak'
 import Cari from './pages/public/Cari'
 import NotFound from './pages/public/NotFound'
-import Login from './pages/admin/Login'
-import Dasbor from './pages/admin/Dasbor'
-import KelolaBerita from './pages/admin/KelolaBerita'
-import TulisBerita from './pages/admin/TulisBerita'
-import KelolaUMKM from './pages/admin/KelolaUMKM'
-import PendudukAdmin from './pages/admin/PendudukAdmin'
-import Pesan from './pages/admin/Pesan'
-import Pengaturan from './pages/admin/Pengaturan'
-import Segera from './pages/admin/Segera'
+import { ErrorToast } from './components/ui/ErrorToast'
+
+const Login = lazy(() => import('./pages/admin/Login'))
+const Dasbor = lazy(() => import('./pages/admin/Dasbor'))
+const KelolaBerita = lazy(() => import('./pages/admin/KelolaBerita'))
+const TulisBerita = lazy(() => import('./pages/admin/TulisBerita'))
+const KelolaUMKM = lazy(() => import('./pages/admin/KelolaUMKM'))
+const PendudukAdmin = lazy(() => import('./pages/admin/PendudukAdmin'))
+const Pesan = lazy(() => import('./pages/admin/Pesan'))
+const Pengaturan = lazy(() => import('./pages/admin/Pengaturan'))
+const EditProfil = lazy(() => import('./pages/admin/EditProfil'))
+const EditPotensi = lazy(() => import('./pages/admin/EditPotensi'))
+const EditGaleri = lazy(() => import('./pages/admin/EditGaleri'))
+const EditPengurus = lazy(() => import('./pages/admin/EditPengurus'))
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })))
 
 export default function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
+        <Suspense fallback={<div className="flex min-h-dvh items-center justify-center bg-page text-body text-fg-secondary">Memuat…</div>}>
         <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<Beranda />} />
@@ -41,6 +48,7 @@ export default function App() {
           </Route>
 
           <Route path="admin/login" element={<Login />} />
+          <Route path="login" element={<Navigate to="/admin/login" replace />} />
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<Dasbor />} />
             <Route path="berita" element={<KelolaBerita />} />
@@ -50,20 +58,15 @@ export default function App() {
             <Route path="penduduk" element={<PendudukAdmin />} />
             <Route path="pesan" element={<Pesan />} />
             <Route path="pengaturan" element={<Pengaturan />} />
-            <Route
-              path="potensi"
-              element={<Segera title="Potensi" file="src/data/content.ts" isi="daftar potensi (potensiUnggulan, potensiLain, potensi)" />}
-            />
-            <Route
-              path="galeri"
-              element={<Segera title="Galeri" file="src/data/content.ts" isi="foto galeri dan album (galeriBeranda, album)" />}
-            />
-            <Route
-              path="pengurus"
-              element={<Segera title="Pengurus" file="src/data/content.ts dan src/pages/public/Profil.tsx" isi="nama & foto pengurus (pengurus, struktur)" />}
-            />
+            <Route path="profil" element={<EditProfil />} />
+            <Route path="potensi" element={<EditPotensi />} />
+            <Route path="galeri" element={<EditGaleri />} />
+            <Route path="pengurus" element={<EditPengurus />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         </Routes>
+        </Suspense>
+        <ErrorToast />
       </BrowserRouter>
     </ThemeProvider>
   )

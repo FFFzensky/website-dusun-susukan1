@@ -1,0 +1,40 @@
+import { initializeApp, type FirebaseApp } from 'firebase/app'
+import {
+  connectFirestoreEmulator,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from 'firebase/firestore'
+
+/**
+ * Konfigurasi Firebase diambil dari file `.env.local` (lihat `.env.example`).
+ * Kalau VITE_FIREBASE_PROJECT_ID kosong, website berjalan dalam MODE DEMO:
+ * semua data disimpan di localStorage browser (cocok untuk mencoba-coba).
+ */
+const config = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+}
+
+export const pakaiEmulator = import.meta.env.VITE_FIREBASE_EMULATOR === 'true'
+
+export const firebaseAktif = Boolean(config.projectId)
+
+let app: FirebaseApp | null = null
+let db: Firestore | null = null
+
+if (firebaseAktif) {
+  app = initializeApp({ ...config, apiKey: config.apiKey || 'demo-key' })
+  db = initializeFirestore(app, {
+    // Simpan salinan data di browser supaya kunjungan berikutnya langsung tampil.
+    localCache: pakaiEmulator ? undefined : persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  })
+  if (pakaiEmulator) {
+    connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  }
+}
+
+export { app, db }
