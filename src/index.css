@@ -1,0 +1,223 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ------------------------------------------------------------------
+   Design tokens — diambil dari page "Design System" di Figma
+   (Fondasi > Mode terang / Mode gelap)
+   ------------------------------------------------------------------ */
+:root {
+  --color-bg-page: #ffffff;
+  --color-bg-subtle: #f6f2ea;
+  --color-bg-muted: #efe9de;
+  --color-bg-brand: #2f5e52;
+  --color-bg-brand-strong: #1e3a33;
+  --color-bg-brand-soft: #eef4f2;
+  --color-bg-accent: #2f5e52;
+  --color-bg-accent-soft: #eef4f2;
+  --color-bg-glass: #ffffff;
+  --color-bg-glass-dark: #ffffff29;
+  --color-bg-danger-soft: #e5484d1f;
+
+  --color-text-primary: #17201d;
+  --color-text-secondary: #66716d;
+  --color-text-on-brand: #ffffff;
+  --color-text-on-brand-muted: #ddeae5;
+  --color-text-brand: #2f5e52;
+  --color-text-accent: #2f5e52;
+  --color-text-on-accent: #ffffff;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #ddeae5;
+  --color-text-danger: #b4232a;
+
+  --color-border-default: #e5ded1;
+  --color-border-brand: #2f5e52;
+  --color-border-glass: #efe9de;
+  --color-border-glass-dark: #ffffff4d;
+
+  --color-icon-brand: #2f5e52;
+  --color-icon-secondary: #66716d;
+  --color-icon-on-brand: #ffffff;
+  --color-icon-on-accent: #ffffff;
+  --color-icon-on-dark: #ffffff;
+  --color-icon-danger: #e5484d;
+
+  --shadow-panel: 0px 10px 28px -6px rgba(23, 33, 28, 0.06), 0px 2px 6px 0px rgba(23, 33, 28, 0.04);
+  --shadow-raised: 0px 16px 40px -8px rgba(23, 33, 28, 0.12);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --color-bg-page: #0c1110;
+  --color-bg-subtle: #111816;
+  --color-bg-muted: #161e1c;
+  --color-bg-brand: #7cc3ae;
+  --color-bg-brand-strong: #111816;
+  --color-bg-brand-soft: #7cc3ae29;
+  --color-bg-accent: #7cc3ae;
+  --color-bg-accent-soft: #7cc3ae29;
+  --color-bg-glass: #161e1c;
+  --color-bg-glass-dark: #ffffff29;
+  --color-bg-danger-soft: #e5484d1f;
+
+  --color-text-primary: #ecf0ee;
+  --color-text-secondary: #9aa6a1;
+  --color-text-on-brand: #0c1110;
+  --color-text-on-brand-muted: #ddeae5;
+  --color-text-brand: #7cc3ae;
+  --color-text-accent: #7cc3ae;
+  --color-text-on-accent: #0c1110;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #ddeae5;
+  --color-text-danger: #ff8a8e;
+
+  --color-border-default: #29332f;
+  --color-border-brand: #7cc3ae;
+  --color-border-glass: #29332f;
+  --color-border-glass-dark: #ffffff4d;
+
+  --color-icon-brand: #7cc3ae;
+  --color-icon-secondary: #9aa6a1;
+  --color-icon-on-brand: #0c1110;
+  --color-icon-on-accent: #0c1110;
+  --color-icon-on-dark: #ffffff;
+  --color-icon-danger: #ff8a8e;
+
+  --shadow-panel: 0px 10px 28px -6px rgba(0, 0, 0, 0.35), 0px 2px 6px 0px rgba(0, 0, 0, 0.25);
+  --shadow-raised: 0px 16px 40px -8px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+}
+
+/* Expose tokens to Tailwind utilities: bg-page, text-primary, border-default, ... */
+@theme inline {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: var(--color-bg-page);
+  --color-subtle: var(--color-bg-subtle);
+  --color-muted: var(--color-bg-muted);
+  --color-brand: var(--color-bg-brand);
+  --color-brand-strong: var(--color-bg-brand-strong);
+  --color-brand-soft: var(--color-bg-brand-soft);
+  --color-accent: var(--color-bg-accent);
+  --color-accent-soft: var(--color-bg-accent-soft);
+  --color-glass: var(--color-bg-glass);
+  --color-glass-dark: var(--color-bg-glass-dark);
+  --color-danger-soft: var(--color-bg-danger-soft);
+
+  --color-fg: var(--color-text-primary);
+  --color-fg-secondary: var(--color-text-secondary);
+  --color-fg-on-brand: var(--color-text-on-brand);
+  --color-fg-on-brand-muted: var(--color-text-on-brand-muted);
+  --color-fg-brand: var(--color-text-brand);
+  --color-fg-accent: var(--color-text-accent);
+  --color-fg-on-accent: var(--color-text-on-accent);
+  --color-fg-on-dark: var(--color-text-on-dark);
+  --color-fg-on-dark-muted: var(--color-text-on-dark-muted);
+  --color-fg-danger: var(--color-text-danger);
+
+  --color-line: var(--color-border-default);
+  --color-line-brand: var(--color-border-brand);
+  --color-line-glass: var(--color-border-glass);
+  --color-line-glass-dark: var(--color-border-glass-dark);
+
+  --color-icon-brand: var(--color-icon-brand);
+  --color-icon-secondary: var(--color-icon-secondary);
+  --color-icon-danger: var(--color-icon-danger);
+
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  --shadow-panel: var(--shadow-panel);
+  --shadow-raised: var(--shadow-raised);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-bg-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Typography scale (Figma text styles) */
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 68px;
+  line-height: 76px;
+  letter-spacing: -1.7px;
+}
+@utility text-h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 48px;
+  letter-spacing: -0.8px;
+}
+@utility text-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.45px;
+}
+@utility text-h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.1px;
+}
+@utility text-stat {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 42px;
+  letter-spacing: -0.51px;
+}
+@utility text-body-lg {
+  font-size: 18px;
+  line-height: 28px;
+}
+@utility text-body {
+  font-size: 16px;
+  line-height: 24px;
+}
+@utility text-body-sm {
+  font-size: 14px;
+  line-height: 20px;
+}
+@utility text-caption {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.48px;
+  text-transform: uppercase;
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 768px) {
+    padding-inline: 48px;
+  }
+  @media (width >= 1280px) {
+    padding-inline: 96px;
+  }
+}
