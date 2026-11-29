@@ -4,7 +4,3 @@ Website profil Dusun Susukan 1, Kelurahan Margokaton. Isinya profil dusun, data 
 
 Dibuat pakai React, Vite, dan Tailwind CSS.
 
-```bash
-npm install
-npm run dev
-```
