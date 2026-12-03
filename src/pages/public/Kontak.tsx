@@ -9,7 +9,7 @@ import { Toast } from '../../components/ui/Modal'
 import { useSitus } from '../../data/hooks'
 import { tambahItem } from '../../lib/store'
 import { cn } from '../../lib/cn'
-import { waLink } from '../../lib/format'
+import { hariIni, waLink } from '../../lib/format'
 
 const jenisPesan = ['Saran', 'Pertanyaan', 'Pengaduan', 'Lainnya'] as const
 
@@ -30,7 +30,7 @@ export default function Kontak() {
         nama: String(f.get('nama') ?? '').slice(0, 80),
         kontak: String(f.get('wa') ?? '').slice(0, 30),
         pesan: `[${f.get('jenis')}] ${pesan}`.slice(0, 520),
-        tanggal: new Date().toISOString().slice(0, 10),
+        tanggal: hariIni(),
         dibaca: false,
       })
       form.reset()
@@ -54,17 +54,23 @@ export default function Kontak() {
 
       <Section>
         <div className="grid gap-4 md:grid-cols-3 md:gap-6">
-          <a href={waLink(k.whatsapp)} target="_blank" rel="noreferrer" className="flex">
-            <InfoCard icon={<MessageCircle />} title="WhatsApp Kadus" className="flex-1 transition hover:-translate-y-0.5">
-              {k.telepon} — dibalas di jam layanan.
+          {k.whatsapp && (
+            <a href={waLink(k.whatsapp)} target="_blank" rel="noreferrer" className="flex">
+              <InfoCard icon={<MessageCircle />} title="WhatsApp Kadus" className="flex-1 transition hover:-translate-y-0.5">
+                {k.telepon || k.whatsapp} — dibalas di jam layanan.
+              </InfoCard>
+            </a>
+          )}
+          {(k.alamatLengkap || k.alamat) && (
+            <InfoCard icon={<MapPin />} title="Alamat">
+              {k.alamatLengkap || k.alamat}
             </InfoCard>
-          </a>
-          <InfoCard icon={<MapPin />} title="Alamat">
-            {k.alamatLengkap}
-          </InfoCard>
-          <InfoCard icon={<Clock />} title="Jam layanan">
-            {k.jamLayanan}. {k.jamLayananCatatan}
-          </InfoCard>
+          )}
+          {k.jamLayanan && (
+            <InfoCard icon={<Clock />} title="Jam layanan">
+              {k.jamLayanan}. {k.jamLayananCatatan}
+            </InfoCard>
+          )}
         </div>
 
         <div className="mt-6 flex flex-col gap-6 lg:mt-12 lg:flex-row">
@@ -143,7 +149,7 @@ export default function Kontak() {
               </span>
             </h2>
             <p className="text-body md:text-body-lg text-fg-on-dark-muted">
-              APBDes, PPID, dan pengurusan surat resmi ada di website {site.desa}.
+              APBDes, PPID, dan pengurusan surat resmi ada di website {site.desa || 'desa'}.
             </p>
           </div>
           <ButtonA href={site.websiteDesa} target="_blank" rel="noreferrer" variant="onDark" icon={<ArrowUpRight />} className="self-start lg:self-auto">

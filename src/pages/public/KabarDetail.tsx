@@ -11,9 +11,18 @@ import { menitBaca, tanggalPanjang } from './Kabar'
 
 export default function KabarDetail() {
   const { id } = useParams()
-  const [berita] = useBerita()
+  const [berita, , loaded] = useBerita()
   const b = berita.find((x) => x.id === id && x.status === 'Terbit')
 
+  if (!b && !loaded) {
+    return (
+      <Section>
+        <p className="text-body-lg text-fg-secondary" role="status">
+          Memuat kabar…
+        </p>
+      </Section>
+    )
+  }
   if (!b) {
     return (
       <Section>
@@ -47,7 +56,7 @@ export default function KabarDetail() {
             </span>
           </div>
           <h1 className="font-display text-[32px] leading-[40px] font-bold tracking-[-0.8px] text-fg md:text-h1">{b.judul}</h1>
-          <Photo src={b.foto} label="Foto kegiatan" rounded="rounded-xl" className="h-[260px] w-full md:h-[440px]" />
+          {b.foto && <Photo src={b.foto} label="Foto kegiatan" rounded="rounded-xl" className="h-[260px] w-full md:h-[440px]" />}
           <div className="flex flex-col gap-4 text-body-lg text-fg">
             {b.isi.split(/\n{2,}/).map((p, i) => (
               <p key={i} className="whitespace-pre-line">

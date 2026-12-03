@@ -24,7 +24,7 @@ import { IconButton } from '../ui/Button'
 import { SearchInput } from '../ui/Form'
 import { logout, useAuthReady, useSession } from '../../lib/auth'
 import { useTheme } from '../../lib/theme'
-import { useSaran } from '../../data/hooks'
+import { useKontenSiap, useProduk, useSaran, useSemuaBerita } from '../../data/hooks'
 import { cn } from '../../lib/cn'
 
 type Item = { to: string; label: string; icon: LucideIcon; end?: boolean }
@@ -125,8 +125,8 @@ export function AdminTopbar({ title, crumb, actions }: { title: string; crumb?: 
         {actions}
         <SearchInput
           className="w-[300px]"
-          placeholder="Cari berita, produk, warga…"
-          aria-label="Cari di admin"
+          placeholder="Cari berita…"
+          aria-label="Cari berita"
           onKeyDown={(e) => {
             if (e.key === 'Enter') navigate(`/admin/berita?q=${encodeURIComponent((e.target as HTMLInputElement).value)}`)
           }}
@@ -198,6 +198,22 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   )
 }
 
+/**
+ * Halaman admin baru dibuka setelah data dicocokkan dengan server. Tanpa ini, menyimpan
+ * terlalu cepat bisa menimpa data asli dengan isian kosong.
+ */
+function IsiAdmin() {
+  const konten = useKontenSiap().segar
+  const berita = useSemuaBerita()[3]
+  const produk = useProduk()[3]
+  if (konten && berita && produk) return <Outlet />
+  return (
+    <p className="p-10 text-center text-body text-fg-secondary" role="status">
+      Memuat data terbaru… Kalau lama, periksa koneksi internet lalu muat ulang halaman.
+    </p>
+  )
+}
+
 export function AdminLayout() {
   const session = useSession()
   const ready = useAuthReady()
@@ -240,7 +256,7 @@ export function AdminLayout() {
 
       <div className="min-w-0 flex-1 pb-28 lg:pb-0">
         <MobileTopbar onMenu={() => setDrawer(true)} />
-        <Outlet />
+        <IsiAdmin />
       </div>
       <BottomNav onMore={() => setDrawer(true)} />
     </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Check, Clock, Plus, Trash2 } from 'lucide-react'
+import { Clock, Plus, Trash2 } from 'lucide-react'
 import { AdminPage } from '../../components/admin/AdminLayout'
+import { SaveBar, useDraft } from '../../components/admin/Editor'
 import { Button, IconButton } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Form'
 import { Tabs } from '../../components/ui/Tabs'
@@ -36,20 +37,29 @@ function bulanIni() {
 export default function PendudukAdmin() {
   const [saved, setSaved] = usePenduduk()
   const session = useSession()
-  const [draft, setDraft] = useState<DataPenduduk>(saved)
+  const { draft, setDraft, ubah, dirty, reset } = useDraft(saved)
+  const [saving, setSaving] = useState(false)
   const [tab, setTab] = useState<Tab>('rt')
   const [toast, setToast] = useState<string | null>(null)
 
-  const dirty = JSON.stringify(draft) !== JSON.stringify(saved)
   const t = totalPenduduk(draft)
 
-  const update = (fn: (d: DataPenduduk) => DataPenduduk) => setDraft((d) => fn(structuredClone(d)))
+  const update = (fn: (d: DataPenduduk) => void) => ubah(fn)
 
-  const simpan = () => {
-    const next = { ...draft, diperbarui: bulanIni(), diperbaruiOleh: session?.nama }
-    setSaved(next)
-    setDraft(next)
-    setToast('Data penduduk disimpan.')
+  const simpan = async () => {
+    // Dokumen ini bisa dibaca publik, jadi jangan simpan alamat email admin di dalamnya
+    const nama = session?.nama ?? ''
+    const next = { ...draft, diperbarui: bulanIni(), diperbaruiOleh: nama.includes('@') ? 'Admin' : nama }
+    setSaving(true)
+    try {
+      await setSaved(next)
+      setDraft(next)
+      setToast('Data penduduk disimpan.')
+    } catch {
+      /* pesan error ditampilkan global */
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -57,8 +67,8 @@ export default function PendudukAdmin() {
       <div className="flex items-center gap-3 rounded-lg border border-line-glass bg-accent-soft px-5 py-3 text-body-sm text-fg">
         <Clock className="size-[18px] shrink-0 text-icon-brand" />
         <span>
-          Terakhir diperbarui {saved.diperbarui}
-          {saved.diperbaruiOleh ? ` oleh ${saved.diperbaruiOleh}` : ''}. Angka di website publik akan berubah setelah disimpan.
+          {saved.diperbarui ? `Terakhir diperbarui ${saved.diperbarui}` : 'Data penduduk belum diisi'}
+          {saved.diperbarui && saved.diperbaruiOleh ? ` oleh ${saved.diperbaruiOleh}` : ''}. Angka di website publik akan berubah setelah disimpan.
         </span>
       </div>
 
@@ -211,21 +221,7 @@ export default function PendudukAdmin() {
         )}
       </div>
 
-      {dirty && (
-        <div className="sticky bottom-24 z-20 flex flex-col gap-3 rounded-xl bg-brand-strong px-6 py-4 shadow-raised sm:flex-row sm:items-center sm:justify-between lg:bottom-6 dark:border dark:border-line">
-          <span className="flex items-center gap-3 text-body-sm text-fg-on-dark">
-            <span className="size-2 rounded-full bg-fg-on-brand-muted" /> Ada perubahan yang belum disimpan
-          </span>
-          <div className="flex gap-3">
-            <Button variant="onDark" size="sm" onClick={() => setDraft(saved)}>
-              Batalkan
-            </Button>
-            <Button size="sm" icon={<Check />} onClick={simpan} className="dark:bg-accent">
-              Simpan perubahan
-            </Button>
-          </div>
-        </div>
-      )}
+      <SaveBar dirty={dirty} saving={saving} onSave={simpan} onReset={reset} />
       <Toast message={toast} onDone={() => setToast(null)} />
     </AdminPage>
   )

@@ -13,7 +13,7 @@ import { Tabs } from '../../components/ui/Tabs'
 import { glassCard } from '../../components/ui/Cards'
 import { kategoriProduk, type Produk } from '../../data/content'
 import { usePendaftaran, useProduk } from '../../data/hooks'
-import { newId, StorageFullError } from '../../lib/store'
+import { newId } from '../../lib/store'
 import { cn } from '../../lib/cn'
 import { formatRupiah } from '../../lib/format'
 
@@ -56,14 +56,11 @@ export default function KelolaUMKM() {
     )
   }, [produk, kat, q])
 
-  const simpan = (p: Produk) => {
-    try {
-      setProduk((prev) => (prev.some((x) => x.id === p.id) ? prev.map((x) => (x.id === p.id ? p : x)) : [p, ...prev]))
-      setEdit(null)
-      setToast('Produk disimpan.')
-    } catch (e) {
-      setToast(e instanceof StorageFullError ? 'Penyimpanan penuh — pakai foto yang lebih kecil.' : 'Gagal menyimpan.')
-    }
+  const simpan = async (p: Produk) => {
+    const ok = await setProduk((prev) => (prev.some((x) => x.id === p.id) ? prev.map((x) => (x.id === p.id ? p : x)) : [p, ...prev]))
+    if (!ok) return
+    setEdit(null)
+    setToast('Produk disimpan.')
   }
 
   return (
@@ -161,12 +158,15 @@ export default function KelolaUMKM() {
   )
 }
 
-function ProdukForm({ value, onClose, onSave }: { value: Produk; onClose: () => void; onSave: (p: Produk) => void }) {
+function ProdukForm({ value, onClose, onSave }: { value: Produk; onClose: () => void; onSave: (p: Produk) => Promise<void> }) {
   const [p, setP] = useState(value)
+  const [saving, setSaving] = useState(false)
   const set = <K extends keyof Produk>(k: K, v: Produk[K]) => setP((x) => ({ ...x, [k]: v }))
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    onSave({ ...p, nama: p.nama.trim(), pemilik: p.pemilik.trim() })
+    setSaving(true)
+    await onSave({ ...p, nama: p.nama.trim(), pemilik: p.pemilik.trim() })
+    setSaving(false)
   }
   return (
     <Modal open onClose={onClose} title={value.nama ? 'Ubah produk' : 'Tambah produk'}>
@@ -216,7 +216,9 @@ function ProdukForm({ value, onClose, onSave }: { value: Produk; onClose: () => 
           <Button type="button" variant="secondary" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit">Simpan</Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? 'Menyimpan…' : 'Simpan'}
+          </Button>
         </div>
       </form>
     </Modal>

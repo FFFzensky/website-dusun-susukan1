@@ -16,7 +16,7 @@ import {
   Users,
 } from 'lucide-react'
 import { kategoriPeta } from '../../data/konten'
-import { useBerita, useKegiatan, usePenduduk, usePotensi, useProduk, useProfil, useSitus } from '../../data/hooks'
+import { useBerita, useKegiatan, usePenduduk, usePeta, usePotensi, useProduk, useProfil, useSitus } from '../../data/hooks'
 import { MapPreview } from '../../components/ui/MapPreview'
 import { totalPenduduk } from '../../data/penduduk'
 import { Section, HeaderRow } from '../../components/layout/Section'
@@ -25,6 +25,7 @@ import { Badge } from '../../components/ui/Badge'
 import { ButtonA, ButtonLink } from '../../components/ui/Button'
 import { NewsCard, PersonCard, PotensiCard, ProductCard, StatCard } from '../../components/ui/Cards'
 import { Photo } from '../../components/ui/PhotoPlaceholder'
+import { cn } from '../../lib/cn'
 import { formatNumber, formatTanggal, waLink } from '../../lib/format'
 
 export default function Beranda() {
@@ -158,8 +159,9 @@ function DalamAngka() {
     { icon: <User />, value: formatNumber(t.laki), label: 'Laki-laki' },
     { icon: <User />, value: formatNumber(t.perempuan), label: 'Perempuan' },
     { icon: <Grid2x2 />, value: String(t.rt), label: 'Rukun tetangga' },
-    { icon: <Maximize />, value: p.ringkasan.luas, label: 'Luas wilayah' },
+    ...(p.ringkasan.luas ? [{ icon: <Maximize />, value: p.ringkasan.luas, label: 'Luas wilayah' }] : []),
   ]
+  if (t.jiwa === 0) return null
   return (
     <Section inner="lg:pt-16">
       <SectionHeader
@@ -169,7 +171,7 @@ function DalamAngka() {
         accent="angka"
         description={`Ringkasan kependudukan ${site.namaDusun} per ${p.tahun}.`}
       />
-      <div className="mt-8 grid grid-cols-2 gap-4 md:mt-12 md:grid-cols-3 md:gap-6 xl:grid-cols-6">
+      <div className={cn('mt-8 grid grid-cols-2 gap-4 md:mt-12 md:grid-cols-3 md:gap-6', stats.length === 6 ? 'xl:grid-cols-6' : 'xl:grid-cols-5')}>
         {stats.map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
@@ -186,20 +188,25 @@ function DalamAngka() {
 function Sambutan() {
   const [site] = useSitus()
   const k = site.kepalaDusun
+  if (!k.kutipan && !k.sambutan) return null
   return (
     <Section inner="lg:py-16">
       <div className="flex flex-col items-center gap-10 lg:flex-row lg:gap-16">
-        <Photo
-          src={k.foto}
-          label="Foto Kepala Dusun"
-          rounded="rounded-xl"
-          className="aspect-[6/7] w-full max-w-[480px] shrink-0 lg:h-[560px] lg:w-[480px]"
-        />
+        {k.foto && (
+          <Photo
+            src={k.foto}
+            label="Foto Kepala Dusun"
+            rounded="rounded-xl"
+            className="aspect-[6/7] w-full max-w-[480px] shrink-0 lg:h-[560px] lg:w-[480px]"
+          />
+        )}
         <div className="flex flex-1 flex-col items-start gap-8">
           <Badge>Sambutan Kepala Dusun</Badge>
-          <p className="font-display text-[22px] leading-[32px] font-bold tracking-[-0.28px] text-fg md:text-[28px] md:leading-[38px]">
-            “{k.kutipan}”
-          </p>
+          {k.kutipan && (
+            <p className="font-display text-[22px] leading-[32px] font-bold tracking-[-0.28px] text-fg md:text-[28px] md:leading-[38px]">
+              “{k.kutipan}”
+            </p>
+          )}
           <p className="text-body whitespace-pre-line md:text-body-lg text-fg-secondary">{k.sambutan}</p>
           <div className="flex items-center gap-3">
             <span className="h-0.5 w-10 bg-accent" aria-hidden />
@@ -220,7 +227,10 @@ function PotensiSection() {
   const kartu = [
     { judul: u.kartuJudul, deskripsi: u.kartuDeskripsi, foto: u.foto, fotoLabel: u.fotoLabel },
     ...pot.daftar,
-  ].slice(0, 3)
+  ]
+    .filter((p) => p.judul)
+    .slice(0, 3)
+  if (kartu.length === 0) return null
   return (
     <Section tone="subtle">
       <HeaderRow
@@ -247,7 +257,8 @@ function PotensiSection() {
 }
 
 function ProdukSection() {
-  const [produk] = useProduk()
+  const produk = useProduk()[0].filter((p) => p.aktif)
+  if (produk.length === 0) return null
   return (
     <Section>
       <HeaderRow
@@ -265,28 +276,27 @@ function ProdukSection() {
         />
       </HeaderRow>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {produk
-          .filter((p) => p.aktif)
-          .slice(0, 4)
-          .map((p) => (
-            <ProductCard
-              key={p.id}
-              name={p.nama}
-              category={p.kategori}
-              owner={p.pemilik}
-              rt={p.rt}
-              price={p.harga}
-              priceFrom={p.hargaMulai}
-              whatsapp={p.whatsapp}
-              photo={p.foto}
-            />
-          ))}
+        {produk.slice(0, 4).map((p) => (
+          <ProductCard
+            key={p.id}
+            name={p.nama}
+            category={p.kategori}
+            owner={p.pemilik}
+            rt={p.rt}
+            price={p.harga}
+            priceFrom={p.hargaMulai}
+            whatsapp={p.whatsapp}
+            photo={p.foto}
+          />
+        ))}
       </div>
     </Section>
   )
 }
 
 function PetaSection() {
+  const [peta] = usePeta()
+  if (!peta.embedUrl && peta.titik.length === 0) return null
   return (
     <Section tone="brand">
       <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
@@ -319,6 +329,7 @@ function KabarSection() {
   const [berita] = useBerita()
   const [site] = useSitus()
   const terbit = berita.filter((b) => b.status === 'Terbit').sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+  if (terbit.length === 0) return null
   return (
     <Section>
       <HeaderRow
@@ -354,7 +365,8 @@ function KabarSection() {
 
 function PengurusSection() {
   const [site] = useSitus()
-  const [profil] = useProfil()
+  const pengurus = useProfil()[0].pengurusBeranda.filter((p) => p.nama)
+  if (pengurus.length === 0) return null
   return (
     <Section tone="subtle">
       <SectionHeader
@@ -365,7 +377,7 @@ function PengurusSection() {
         description={`Kenali pengurus ${site.namaDusun} dan lembaga warganya.`}
       />
       <div className="mt-8 grid grid-cols-2 gap-4 md:mt-12 md:grid-cols-3 md:gap-6 lg:grid-cols-5">
-        {profil.pengurusBeranda.map((p, i) => (
+        {pengurus.map((p, i) => (
           <PersonCard key={i} name={p.nama} role={p.jabatan} photo={p.foto} />
         ))}
       </div>
@@ -375,8 +387,8 @@ function PengurusSection() {
 
 function GaleriSection() {
   const [keg] = useKegiatan()
-  const kosong = { label: 'Foto galeri', foto: '' }
-  const [a = kosong, b = kosong, c = kosong, d = kosong] = keg.galeriBeranda
+  const [utama, ...lain] = keg.galeriBeranda.filter((g) => g.foto)
+  if (!utama) return null
   return (
     <Section>
       <HeaderRow
@@ -388,13 +400,25 @@ function GaleriSection() {
       >
         <SectionHeader eyebrow="Galeri" title="Momen" accent="di Susukan" />
       </HeaderRow>
-      <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
-        <Photo src={a.foto} label={a.label} rounded="rounded-xl" className="h-[280px] w-full lg:h-[520px]" />
-        <div className="grid grid-cols-2 gap-4 md:gap-6">
-          <Photo src={b.foto} label={b.label} rounded="rounded-xl" className="h-[180px] w-full lg:h-[248px]" />
-          <Photo src={c.foto} label={c.label} rounded="rounded-xl" className="h-[180px] w-full lg:h-[248px]" />
-          <Photo src={d.foto} label={d.label} rounded="rounded-xl" className="col-span-2 h-[180px] w-full lg:h-[248px]" />
-        </div>
+      <div className={cn('grid gap-4 md:gap-6', lain.length > 0 && 'lg:grid-cols-2')}>
+        <Photo src={utama.foto} label={utama.label} rounded="rounded-xl" className="h-[280px] w-full lg:h-[520px]" />
+        {lain.length > 0 && (
+          <div className="grid grid-cols-2 gap-4 md:gap-6">
+            {lain.map((g, i) => (
+              <Photo
+                key={g.foto}
+                src={g.foto}
+                label={g.label}
+                rounded="rounded-xl"
+                className={cn(
+                  'h-[180px] w-full',
+                  lain.length === 1 ? 'lg:h-[520px]' : 'lg:h-[248px]',
+                  (lain.length < 3 || i === 2) && 'col-span-2',
+                )}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </Section>
   )
@@ -412,18 +436,21 @@ function HubungiCTA() {
             <span className="text-fg-on-brand-muted">kami siap membantu.</span>
           </h2>
           <p className="text-body md:text-body-lg text-fg-on-dark-muted">
-            Hubungi Kepala Dusun lewat WhatsApp. Layanan {site.kontak.jamLayanan}.
+            {site.kontak.whatsapp ? 'Hubungi Kepala Dusun lewat WhatsApp.' : 'Kirim pesan Anda ke pengurus dusun.'}
+            {site.kontak.jamLayanan && ` Layanan ${site.kontak.jamLayanan}.`}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <ButtonA
-            href={waLink(site.kontak.whatsapp, 'Halo Pak Dukuh, saya ingin bertanya.')}
-            target="_blank"
-            rel="noreferrer"
-            icon={<MessageCircle />}
-          >
-            Chat WhatsApp Kadus
-          </ButtonA>
+          {site.kontak.whatsapp && (
+            <ButtonA
+              href={waLink(site.kontak.whatsapp, 'Halo Pak Dukuh, saya ingin bertanya.')}
+              target="_blank"
+              rel="noreferrer"
+              icon={<MessageCircle />}
+            >
+              Chat WhatsApp Kadus
+            </ButtonA>
+          )}
           <ButtonLink to="/kontak#saran" variant="onDark" icon={<ArrowUpRight />}>
             Kirim saran
           </ButtonLink>

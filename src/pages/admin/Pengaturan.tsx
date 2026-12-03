@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Database, RotateCcw } from 'lucide-react'
+import { RotateCcw, Trash2 } from 'lucide-react'
 import { AdminPage } from '../../components/admin/AdminLayout'
 import { EditorCard, ListEditor, SaveBar, useDraft } from '../../components/admin/Editor'
 import { Dropzone, FotoKecil } from '../../components/admin/Dropzone'
@@ -7,10 +7,13 @@ import { Button } from '../../components/ui/Button'
 import { SelectField, TextArea, TextField } from '../../components/ui/Form'
 import { Modal, Toast } from '../../components/ui/Modal'
 import { Tabs } from '../../components/ui/Tabs'
-import { dataContoh, useSemuaBerita, usePeta, useSitus } from '../../data/hooks'
+import { seedBerita, seedProduk } from '../../data/content'
+import { useKegiatan, usePenduduk, usePeta, usePotensi, useProduk, useProfil, useSemuaBerita, useSitus } from '../../data/hooks'
+import { buangContoh, dokumenContoh } from '../../data/kosong'
 import { kategoriPeta } from '../../data/konten'
 import { firebaseAktif } from '../../lib/firebase'
-import { isiDataContoh, resetStored } from '../../lib/store'
+import { sama } from '../../lib/sama'
+import { resetStored } from '../../lib/store'
 
 type Tab = 'identitas' | 'peta' | 'database'
 
@@ -208,12 +211,19 @@ function PetaEditor() {
   )
 }
 
-const KUNCI_DEMO = ['berita', 'produk', 'saran', 'pendaftaran', ...Object.keys(dataContoh.dokumen)]
+const KUNCI_DEMO = ['berita', 'produk', 'saran', 'pendaftaran', ...Object.keys(dokumenContoh).map((k) => 'konten/' + k)]
+
+const NAMA_HALAMAN = {
+  situs: 'Identitas & kontak',
+  profil: 'Profil & Pengurus',
+  potensi: 'Potensi',
+  kegiatan: 'Galeri & agenda',
+  peta: 'Peta',
+  penduduk: 'Data Penduduk',
+}
 
 function DatabaseInfo() {
-  const [berita] = useSemuaBerita()
   const [konfirmasi, setKonfirmasi] = useState(false)
-  const [proses, setProses] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
   if (!firebaseAktif) {
@@ -256,43 +266,81 @@ function DatabaseInfo() {
     )
   }
 
+  return <HapusContoh />
+}
+
+/** Membuang data contoh yang masih tersisa di database, tanpa menyentuh isian admin. */
+function HapusContoh() {
+  const [berita, setBerita] = useSemuaBerita()
+  const [produk, setProduk] = useProduk()
+  const dokumen = {
+    situs: useSitus(),
+    profil: useProfil(),
+    potensi: usePotensi(),
+    kegiatan: useKegiatan(),
+    peta: usePeta(),
+    penduduk: usePenduduk(),
+  }
+  const [konfirmasi, setKonfirmasi] = useState(false)
+  const [proses, setProses] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+
+  const beritaAsli = berita.filter((b) => !seedBerita.some((c) => sama(b, c)))
+  const produkAsli = produk.filter((p) => !seedProduk.some((c) => sama(p, c)))
+  const nBerita = berita.length - beritaAsli.length
+  const nProduk = produk.length - produkAsli.length
+  const halaman = (Object.keys(dokumenContoh) as (keyof typeof dokumenContoh)[]).flatMap((k) => {
+    const [nilai, simpan] = dokumen[k] as unknown as [unknown, (v: unknown) => Promise<void>]
+    const [contoh, kosong] = dokumenContoh[k]
+    const bersih = buangContoh(nilai, contoh, kosong)
+    return sama(bersih, nilai) ? [] : [{ nama: NAMA_HALAMAN[k], simpan: () => simpan(bersih) }]
+  })
+  const bersihSemua = nBerita + nProduk + halaman.length === 0
+
+  const hapus = async () => {
+    setKonfirmasi(false)
+    setProses(true)
+    try {
+      if (nBerita > 0 && !(await setBerita(beritaAsli))) return
+      if (nProduk > 0 && !(await setProduk(produkAsli))) return
+      for (const h of halaman) await h.simpan()
+      setToast('Data contoh sudah dihapus.')
+    } catch {
+      /* pesan error ditampilkan global */
+    } finally {
+      setProses(false)
+    }
+  }
+
   return (
     <>
       <EditorCard title="Database online (Firebase)" desc="Perubahan dari panel admin langsung tampil untuk semua pengunjung.">
-        <p className="max-w-[720px] text-body text-fg-secondary">
-          Database baru masih kosong. Tombol di bawah mengisinya dengan data contoh dari desain (berita, produk UMKM, profil, data
-          penduduk, dll.) supaya admin tinggal mengganti isinya. Data yang sudah ada dengan nama yang sama akan ditimpa.
-        </p>
-        <Button icon={<Database />} className="self-start" onClick={() => setKonfirmasi(true)} disabled={proses}>
-          {proses ? 'Mengisi…' : 'Isi database dengan data contoh'}
-        </Button>
+        {bersihSemua ? (
+          <p className="max-w-[720px] text-body text-fg-secondary">Tidak ada data contoh di database.</p>
+        ) : (
+          <>
+            <p className="max-w-[720px] text-body text-fg-secondary">
+              Masih ada data contoh yang tampil di website: {nBerita} berita, {nProduk} produk
+              {halaman.length > 0 && <>, dan sebagian isi {halaman.map((h) => h.nama).join(', ')}</>}. Isian yang sudah Anda ubah tidak
+              ikut terhapus.
+            </p>
+            <Button variant="danger" icon={<Trash2 />} className="self-start" onClick={() => setKonfirmasi(true)} disabled={proses}>
+              {proses ? 'Menghapus…' : 'Hapus data contoh'}
+            </Button>
+          </>
+        )}
       </EditorCard>
-      <Modal open={konfirmasi} onClose={() => setKonfirmasi(false)} title="Isi data contoh?">
+      <Modal open={konfirmasi} onClose={() => setKonfirmasi(false)} title="Hapus data contoh?">
         <p className="text-body text-fg-secondary">
-          {berita.length > 0
-            ? `Database sudah berisi ${berita.length} berita. Berita/produk contoh dengan ID yang sama dan semua halaman konten (profil, potensi, galeri, peta, penduduk, identitas) akan ditimpa dengan data contoh.`
-            : 'Database akan diisi dengan data contoh dari desain.'}
+          {nBerita} berita dan {nProduk} produk contoh dihapus, dan isian lain yang masih sama persis dengan contoh dikosongkan. Bagian
+          yang kosong tidak tampil di website sampai Anda mengisinya. Tidak bisa dibatalkan.
         </p>
         <div className="mt-6 flex justify-end gap-3">
           <Button variant="secondary" onClick={() => setKonfirmasi(false)}>
             Batal
           </Button>
-          <Button
-            icon={<Database />}
-            onClick={async () => {
-              setKonfirmasi(false)
-              setProses(true)
-              try {
-                await isiDataContoh(dataContoh.koleksi, dataContoh.dokumen)
-                setToast('Database diisi data contoh.')
-              } catch {
-                setToast('Gagal mengisi database. Pastikan akun Anda terdaftar sebagai admin.')
-              } finally {
-                setProses(false)
-              }
-            }}
-          >
-            Isi sekarang
+          <Button variant="danger" icon={<Trash2 />} onClick={hapus}>
+            Hapus
           </Button>
         </div>
       </Modal>

@@ -120,7 +120,7 @@ Tanpa ini, login admin di `/login` akan gagal karena Firebase menolak domain yan
 | Gejala | Sebab & solusi |
 | --- | --- |
 | Halaman depan jalan, tapi `/profil` di-refresh → 404 | `404.html` tidak terbentuk. Cek langkah *Siapkan fallback SPA* di log Actions. |
-| Website tampil, tapi data kosong / "mode demo" | 4 secret di langkah 2 belum diisi atau salah nama. Perbaiki lalu **Actions → Re-run jobs**. |
+| Actions merah: "Konfigurasi Firebase belum diisi" | 4 secret di langkah 2 belum diisi atau salah nama. Perbaiki lalu **Actions → Re-run jobs**. |
 | Login admin gagal (`auth/unauthorized-domain`) | Langkah 6 belum dilakukan. |
 | Gambar/CSS tidak muncul | Custom domain belum di-Save di langkah 5 sehingga situs dilayani di sub-path. Isi Custom domain. |
 | Actions merah di tahap `npm run build` | Ada error TypeScript. Jalankan `npm run build` di komputer untuk melihat pesannya. |

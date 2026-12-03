@@ -14,12 +14,14 @@ import { kategoriProduk } from '../../data/content'
 import { usePotensi, useProduk, useSitus } from '../../data/hooks'
 import { tambahItem } from '../../lib/store'
 import { cn } from '../../lib/cn'
+import { hariIni } from '../../lib/format'
 
 const PAGE = 8
 
 export default function Potensi() {
   const [pot] = usePotensi()
   const u = pot.unggulan
+  const adaUnggulan = !!(u.judul || u.aksen)
   return (
     <>
       <PageHero
@@ -29,12 +31,14 @@ export default function Potensi() {
         description="Kekayaan alam Susukan 1 dan produk buatan tangan warganya — dipesan langsung dari pembuatnya."
       />
 
+      {(adaUnggulan || pot.daftar.length > 0) && (
       <Section>
         <SectionHeader eyebrow="Potensi unggulan" title="Yang membuat" accent="kami bangga" />
+        {adaUnggulan && (
         <div className={cn(glassCard, 'mt-8 flex flex-col gap-6 p-2 md:mt-12 lg:flex-row lg:items-center lg:gap-8')}>
           <Photo src={u.foto} label={u.fotoLabel} className="h-[260px] w-full md:h-[420px] lg:w-[680px] lg:shrink-0" />
           <div className="flex flex-1 flex-col items-start gap-6 p-4 lg:p-0 lg:pr-12">
-            <Badge>{u.kategori}</Badge>
+            {u.kategori && <Badge>{u.kategori}</Badge>}
             <h3 className="font-display text-[30px] leading-[38px] font-bold tracking-[-0.8px] md:text-h1">
               <span className="text-fg">{u.judul}</span> <span className="text-fg-brand">{u.aksen}</span>
             </h3>
@@ -52,12 +56,14 @@ export default function Potensi() {
             </ButtonLink>
           </div>
         </div>
+        )}
         <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {pot.daftar.map((p) => (
             <PotensiCard key={p.judul} title={p.judul} description={p.deskripsi} photo={p.foto} photoLabel={p.fotoLabel} to="/kabar" />
           ))}
         </div>
       </Section>
+      )}
 
       <Katalog />
       <DaftarkanUsaha />
@@ -109,7 +115,7 @@ function Katalog() {
       </div>
       {list.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line p-10 text-center text-body text-fg-secondary">
-          Belum ada produk yang cocok.
+          {produk.some((p) => p.aktif) ? 'Belum ada produk yang cocok.' : 'Belum ada produk.'}
         </p>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -156,7 +162,7 @@ function DaftarkanUsaha() {
         rt: String(f.get('rt') ?? '').slice(0, 20),
         whatsapp: String(f.get('whatsapp') ?? '').slice(0, 30),
         produk: String(f.get('produk') ?? '').slice(0, 1000),
-        tanggal: new Date().toISOString().slice(0, 10),
+        tanggal: hariIni(),
       })
       setOpen(false)
       setToast('Terima kasih! Data usaha terkirim ke admin dusun.')

@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Check, Lock, Moon, Sun } from 'lucide-react'
 import { Logo } from '../../components/layout/Logo'
 import { Button, IconButton } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Form'
-import { login, useAuthReady, useSession } from '../../lib/auth'
+import { kirimResetSandi, login, useAuthReady, useSession } from '../../lib/auth'
 import { firebaseAktif } from '../../lib/firebase'
 import { useTheme } from '../../lib/theme'
 import { useSitus } from '../../data/hooks'
@@ -20,14 +20,25 @@ export default function Login() {
   const [ingat, setIngat] = useState(true)
   const [error, setError] = useState('')
   const [proses, setProses] = useState(false)
+  const [info, setInfo] = useState('')
+  const formRef = useRef<HTMLFormElement>(null)
 
   const from = (loc.state as { from?: string } | null)?.from ?? '/admin'
   if (ready && session) return <Navigate to={from} replace />
+
+  const lupaSandi = async () => {
+    setError('')
+    setInfo('')
+    const err = await kirimResetSandi(String(new FormData(formRef.current!).get('user') ?? ''))
+    if (err) setError(err)
+    else setInfo('Kalau email itu terdaftar, link untuk membuat kata sandi baru sudah dikirim. Periksa juga folder spam.')
+  }
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     setProses(true)
+    setInfo('')
     setError('')
     const err = await login(String(f.get('user')), String(f.get('pass')), ingat)
     setProses(false)
@@ -60,7 +71,7 @@ export default function Login() {
           {theme === 'dark' ? <Sun /> : <Moon />}
         </IconButton>
 
-        <form onSubmit={submit} className="flex w-full max-w-[400px] flex-col gap-6">
+        <form ref={formRef} onSubmit={submit} className="flex w-full max-w-[400px] flex-col gap-6">
           <span className="flex size-14 items-center justify-center rounded-lg bg-accent text-fg-on-accent">
             <Lock className="size-6" />
           </span>
@@ -97,10 +108,17 @@ export default function Login() {
               </span>
               Ingat saya
             </label>
-            <span className="text-body-sm font-medium text-fg-brand" title="Hubungi Kepala Dusun untuk mengatur ulang sandi">
-              Lupa kata sandi?
-            </span>
+            {firebaseAktif && (
+              <button type="button" onClick={lupaSandi} className="text-body-sm font-medium text-fg-brand hover:underline">
+                Lupa kata sandi?
+              </button>
+            )}
           </div>
+          {info && (
+            <p className="text-body-sm text-fg-secondary" role="status">
+              {info}
+            </p>
+          )}
           <Button type="submit" icon={<ArrowRight />} className="w-full" disabled={proses || !ready}>
             {proses ? 'Memeriksa…' : 'Masuk'}
           </Button>

@@ -1,4 +1,7 @@
+import { useMemo } from 'react'
+import { firebaseAktif } from '../lib/firebase'
 import { useCollection, useDocument } from '../lib/store'
+import { kosongKegiatan, kosongPenduduk, kosongPeta, kosongPotensi, kosongProfil, kosongSitus } from './kosong'
 import { seedBerita, seedProduk, type Berita, type Produk } from './content'
 import { seedPenduduk, type DataPenduduk } from './penduduk'
 import {
@@ -22,6 +25,7 @@ import {
  *   saran/{id}              pesan dari form Kontak (hanya admin yang bisa membaca)
  *   pendaftaran/{id}        pendaftaran usaha dari warga (hanya admin yang bisa membaca)
  *   media/{id}              foto yang diunggah admin (data URL terkompresi)
+ *   kunjungan/{tanggal}     jumlah pengunjung per hari (hanya admin yang bisa membaca)
  *   konten/situs            identitas, kontak, kepala dusun
  *   konten/profil           sejarah, visi-misi, geografis, struktur, pengurus, lembaga
  *   konten/potensi          potensi unggulan & daftar potensi
@@ -31,6 +35,15 @@ import {
  *   admins/{uid}            daftar akun admin (dibuat manual di Firebase Console)
  */
 
+/** Data contoh hanya dipakai di mode demo. Dengan Firebase, yang belum diisi tetap kosong. */
+const awal = <T>(contoh: T, kosong: T) => (firebaseAktif ? kosong : contoh)
+const awalSitus = awal(seedSitus, kosongSitus)
+const awalProfil = awal(seedProfil, kosongProfil)
+const awalPotensi = awal(seedPotensi, kosongPotensi)
+const awalKegiatan = awal(seedKegiatan, kosongKegiatan)
+const awalPeta = awal(seedPeta, kosongPeta)
+const awalPenduduk = awal(seedPenduduk, kosongPenduduk)
+
 const terbit = { field: 'status', equals: 'Terbit' }
 /** Berita untuk halaman publik — hanya yang sudah terbit (draf tidak bisa dibaca publik). */
 export const useBerita = () => useCollection<Berita>('berita', seedBerita, terbit)
@@ -38,17 +51,31 @@ export const useBerita = () => useCollection<Berita>('berita', seedBerita, terbi
 export const useSemuaBerita = () => useCollection<Berita>('berita', seedBerita)
 export const useProduk = () => useCollection<Produk>('produk', seedProduk)
 
-export const useSitus = () => useDocument<Situs>('konten/situs', seedSitus)
-export const useProfil = () => useDocument<Profil>('konten/profil', seedProfil)
-export const usePotensi = () => useDocument<PotensiDoc>('konten/potensi', seedPotensi)
-export const useKegiatan = () => useDocument<Kegiatan>('konten/kegiatan', seedKegiatan)
-export const usePeta = () => useDocument<Peta>('konten/peta', seedPeta)
-export const usePenduduk = () => useDocument<DataPenduduk>('konten/penduduk', seedPenduduk)
+export const useSitus = () => useDocument<Situs>('konten/situs', awalSitus)
+export const useProfil = () => useDocument<Profil>('konten/profil', awalProfil)
+export const usePotensi = () => useDocument<PotensiDoc>('konten/potensi', awalPotensi)
+export const useKegiatan = () => useDocument<Kegiatan>('konten/kegiatan', awalKegiatan)
+export const usePeta = () => useDocument<Peta>('konten/peta', awalPeta)
+export const usePenduduk = () => useDocument<DataPenduduk>('konten/penduduk', awalPenduduk)
 
-export type Saran = { id: string; nama: string; kontak: string; pesan: string; tanggal: string; dibaca: boolean }
+/** Status muat semua halaman konten. `segar` = sudah dicocokkan dengan server, aman diubah admin. */
+export function useKontenSiap() {
+  const semua = [useSitus(), useProfil(), usePotensi(), useKegiatan(), usePeta(), usePenduduk()]
+  return { loaded: semua.every((x) => x[2]), segar: semua.every((x) => x[3]) }
+}
+
+/** Urutkan kiriman warga dari yang terbaru. */
+function terbaru<T extends { tanggal: string; dibuat?: number }>(daftar: T[]) {
+  return [...daftar].sort((a, b) => b.tanggal.localeCompare(a.tanggal) || (b.dibuat ?? 0) - (a.dibuat ?? 0))
+}
+
+export type Saran = { id: string; nama: string; kontak: string; pesan: string; tanggal: string; dibaca: boolean; dibuat?: number }
 const kosongSaran: Saran[] = []
 /** Hanya untuk halaman admin (publik tidak boleh membaca pesan). */
-export const useSaran = () => useCollection<Saran>('saran', kosongSaran)
+export function useSaran() {
+  const [data, set] = useCollection<Saran>('saran', kosongSaran)
+  return [useMemo(() => terbaru(data), [data]), set] as const
+}
 
 export type Pendaftaran = {
   id: string
@@ -58,20 +85,11 @@ export type Pendaftaran = {
   whatsapp: string
   produk: string
   tanggal: string
+  dibuat?: number
 }
 const kosongDaftar: Pendaftaran[] = []
 /** Hanya untuk halaman admin. */
-export const usePendaftaran = () => useCollection<Pendaftaran>('pendaftaran', kosongDaftar)
-
-/** Semua data contoh — dipakai tombol "Isi database dengan data contoh" di Pengaturan. */
-export const dataContoh = {
-  koleksi: { berita: seedBerita, produk: seedProduk },
-  dokumen: {
-    'konten/situs': seedSitus,
-    'konten/profil': seedProfil,
-    'konten/potensi': seedPotensi,
-    'konten/kegiatan': seedKegiatan,
-    'konten/peta': seedPeta,
-    'konten/penduduk': seedPenduduk,
-  },
+export function usePendaftaran() {
+  const [data, set] = useCollection<Pendaftaran>('pendaftaran', kosongDaftar)
+  return [useMemo(() => terbaru(data), [data]), set] as const
 }

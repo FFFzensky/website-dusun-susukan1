@@ -18,6 +18,7 @@ export default function Pesan() {
   const [daftar, setDaftar] = usePendaftaran()
   const [, setProduk] = useProduk()
   const navigate = useNavigate()
+  const [proses, setProses] = useState(false)
   const [tab, setTab] = useState<Tab>(location.hash === '#pendaftaran' ? 'pendaftaran' : 'saran')
 
   return (
@@ -59,7 +60,7 @@ export default function Pesan() {
                 <p className="text-body whitespace-pre-line text-fg">{s.pesan}</p>
               </div>
               <div className="flex gap-2">
-                {s.kontak && (
+                {/\d{8}/.test(s.kontak.replace(/\D/g, '')) && (
                   <a
                     href={waLink(s.kontak, `Halo ${s.nama}, terima kasih atas pesannya.`)}
                     target="_blank"
@@ -111,8 +112,10 @@ export default function Pesan() {
                 <Button
                   size="sm"
                   icon={<Plus />}
-                  onClick={() => {
-                    setProduk((p) => [
+                  disabled={proses}
+                  onClick={async () => {
+                    setProses(true)
+                    const ok = await setProduk((p) => [
                       {
                         id: newId(),
                         nama: d.namaUsaha,
@@ -127,8 +130,10 @@ export default function Pesan() {
                       },
                       ...p,
                     ])
-                    setDaftar((p) => p.filter((x) => x.id !== d.id))
-                    navigate('/admin/umkm')
+                    // Pendaftaran baru dihapus setelah produknya benar-benar tersimpan
+                    if (ok) await setDaftar((p) => p.filter((x) => x.id !== d.id))
+                    setProses(false)
+                    if (ok) navigate('/admin/umkm')
                   }}
                 >
                   Jadikan produk

@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from 'lucide-react'
 import { Button, IconButton } from '../ui/Button'
 import { glassCard } from '../ui/Cards'
 import { cn } from '../../lib/cn'
+import { sama } from '../../lib/sama'
 
 /** Kartu bagian form di halaman admin. */
 export function EditorCard({ title, desc, children, className }: { title: string; desc?: ReactNode; children: ReactNode; className?: string }) {
@@ -25,10 +26,10 @@ export function EditorCard({ title, desc, children, className }: { title: string
 export function useDraft<T>(value: T) {
   const [draft, setDraft] = useState(value)
   const [asal, setAsal] = useState(value)
-  const dirty = JSON.stringify(draft) !== JSON.stringify(value)
-  if (asal !== value && JSON.stringify(draft) === JSON.stringify(asal)) {
+  const dirty = !sama(draft, value)
+  if (asal !== value && (!dirty || sama(draft, asal))) {
     setAsal(value)
-    setDraft(value)
+    if (dirty) setDraft(value)
   }
   const ubah = (fn: (d: T) => void) =>
     setDraft((d) => {

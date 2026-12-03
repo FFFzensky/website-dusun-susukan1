@@ -1,4 +1,4 @@
-import { createElement } from 'react'
+import { createElement, Fragment } from 'react'
 import { Grid2x2, Map, MapPin, Maximize, TrendingUp, Users } from 'lucide-react'
 import { PageHero } from '../../components/layout/PageHero'
 import { Section } from '../../components/layout/Section'
@@ -18,10 +18,16 @@ export default function Profil() {
 
   const stats = [
     { icon: <Maximize />, nilai: geo.luas, label: 'Luas wilayah' },
-    { icon: <Grid2x2 />, nilai: String(penduduk.perRT.length), label: 'Rukun tetangga' },
+    { icon: <Grid2x2 />, nilai: penduduk.perRT.length > 0 ? String(penduduk.perRT.length) : '', label: 'Rukun tetangga' },
     { icon: <TrendingUp />, nilai: geo.ketinggian, label: 'Mdpl (ketinggian)' },
     { icon: <MapPin />, nilai: geo.jarakKantorDesa, label: 'Ke kantor desa' },
-  ]
+  ].filter((s) => s.nilai)
+  const batas = geo.batas.filter((b) => b.wilayah)
+  const rt = struktur.rt.filter((p) => p.nama)
+  const adaSejarah = sejarah.paragraf.some(Boolean) || sejarah.timeline.length > 0
+  const adaWilayah = stats.length > 0 || batas.length > 0 || !!geo.fotoPeta
+  const adaPengurus = !!struktur.kadus.nama || !!struktur.rw.nama || rt.length > 0
+  const adaIsi = adaSejarah || !!profil.visi || profil.misi.length > 0 || adaWilayah || adaPengurus || profil.lembaga.length > 0
 
   return (
     <>
@@ -32,7 +38,14 @@ export default function Profil() {
         description="Sejarah, visi misi, kondisi wilayah, dan orang-orang yang menggerakkan dusun kami."
       />
 
+      {!adaIsi && (
+        <Section>
+          <p className="text-body-lg text-fg-secondary">Profil dusun sedang disiapkan.</p>
+        </Section>
+      )}
+
       {/* Sejarah */}
+      {adaSejarah && (
       <Section>
         <div className="flex flex-col gap-10 lg:flex-row lg:gap-16">
           <div className="flex flex-1 flex-col gap-8">
@@ -55,19 +68,24 @@ export default function Profil() {
               </ol>
             )}
           </div>
-          <Photo
-            src={sejarah.foto}
-            label="Foto lama / suasana dusun"
-            rounded="rounded-xl"
-            className="h-[360px] w-full lg:h-[640px] lg:w-[520px] lg:shrink-0"
-          />
+          {sejarah.foto && (
+            <Photo
+              src={sejarah.foto}
+              label="Foto lama / suasana dusun"
+              rounded="rounded-xl"
+              className="h-[360px] w-full lg:h-[640px] lg:w-[520px] lg:shrink-0"
+            />
+          )}
         </div>
       </Section>
+      )}
 
       {/* Visi Misi */}
+      {(profil.visi || profil.misi.length > 0) && (
       <Section tone="subtle">
         <SectionHeader eyebrow="Arah dusun" title="Visi &" accent="misi" />
         <div className="mt-8 grid gap-6 md:mt-12 lg:grid-cols-2">
+          {profil.visi && (
           <div className="flex flex-col items-start gap-8 rounded-xl bg-brand-strong p-8 md:p-12 dark:border dark:border-line">
             <Badge tone="onDark">Visi</Badge>
             <p className="font-display text-[22px] leading-[32px] font-bold tracking-[-0.28px] text-fg-on-dark md:text-[28px] md:leading-[38px]">
@@ -75,6 +93,8 @@ export default function Profil() {
             </p>
             {profil.visiCatatan && <p className="text-body-sm text-fg-on-dark-muted">{profil.visiCatatan}</p>}
           </div>
+          )}
+          {profil.misi.length > 0 && (
           <div className={cn(glassCard, 'flex flex-col items-start gap-4 p-8 md:p-12')}>
             <Badge>Misi</Badge>
             <ol className="flex flex-col gap-4">
@@ -88,10 +108,13 @@ export default function Profil() {
               ))}
             </ol>
           </div>
+          )}
         </div>
       </Section>
+      )}
 
       {/* Geografis */}
+      {adaWilayah && (
       <Section>
         <SectionHeader
           eyebrow="Wilayah"
@@ -105,60 +128,69 @@ export default function Profil() {
           ))}
         </div>
         <div className="mt-6 flex flex-col gap-6 lg:flex-row">
-          <Photo
-            src={geo.fotoPeta}
-            label="Peta batas wilayah"
-            rounded="rounded-xl"
-            className="h-[280px] w-full lg:h-[400px] lg:flex-1"
-          />
+          {geo.fotoPeta && (
+            <Photo
+              src={geo.fotoPeta}
+              label="Peta batas wilayah"
+              rounded="rounded-xl"
+              className="h-[280px] w-full lg:h-[400px] lg:flex-1"
+            />
+          )}
+          {batas.length > 0 && (
           <div className={cn(glassCard, 'flex flex-col gap-3 p-6 md:p-8 lg:w-[500px] lg:shrink-0')}>
             <h3 className="flex items-center gap-2 text-h3 text-fg">
               <Map className="size-5 text-icon-brand" aria-hidden /> Batas wilayah
             </h3>
-            {geo.batas.map((b) => (
+            {batas.map((b) => (
               <div key={b.arah} className="flex justify-between gap-4 rounded-md bg-muted px-4 py-3 text-body">
                 <span className="font-semibold text-fg">{b.arah}</span>
                 <span className="text-right text-fg-secondary">{b.wilayah}</span>
               </div>
             ))}
           </div>
+          )}
         </div>
       </Section>
+      )}
 
       {/* Struktur */}
+      {adaPengurus && (
       <Section tone="subtle">
         <SectionHeader
           align="center"
           eyebrow="Pengurus"
           title="Struktur"
           accent="organisasi"
-          description={`Susunan pengurus ${site.namaDusun} periode ${profil.periode}.`}
+          description={`Susunan pengurus ${site.namaDusun}${profil.periode ? ` periode ${profil.periode}` : ''}.`}
         />
         <div className="mt-8 flex flex-col items-center md:mt-12">
-          <div className="w-full max-w-[232px]">
-            <PersonCard name={struktur.kadus.nama} role={struktur.kadus.jabatan} photo={struktur.kadus.foto} />
-          </div>
-          <span className="h-8 w-0.5 bg-line-brand" aria-hidden />
-          <div className="w-full max-w-[232px]">
-            <PersonCard name={struktur.rw.nama} role={struktur.rw.jabatan} photo={struktur.rw.foto} />
-          </div>
-          {struktur.rt.length > 0 && (
+          {[struktur.kadus, struktur.rw]
+            .filter((p) => p.nama)
+            .map((p, i) => (
+              <Fragment key={p.jabatan}>
+                {i > 0 && <span className="h-8 w-0.5 bg-line-brand" aria-hidden />}
+                <div className="w-full max-w-[232px]">
+                  <PersonCard name={p.nama} role={p.jabatan} photo={p.foto} />
+                </div>
+              </Fragment>
+            ))}
+          {rt.length > 0 && (
             <>
-              <span className="h-8 w-0.5 bg-line-brand" aria-hidden />
+              {(struktur.kadus.nama || struktur.rw.nama) && <span className="h-8 w-0.5 bg-line-brand" aria-hidden />}
               <div
                 className="relative grid w-full grid-cols-2 gap-4 md:gap-6 lg:grid-cols-[repeat(var(--n),minmax(0,1fr))]"
-                style={{ '--n': Math.min(struktur.rt.length, 6) } as React.CSSProperties}
+                style={{ '--n': Math.min(rt.length, 6) } as React.CSSProperties}
               >
                 {/* garis bus horizontal (desktop) */}
                 <span
                   className="absolute top-0 hidden h-0.5 bg-line-brand lg:block"
                   style={{
-                    left: `${50 / Math.min(struktur.rt.length, 6)}%`,
-                    right: `${50 / Math.min(struktur.rt.length, 6)}%`,
+                    left: `${50 / Math.min(rt.length, 6)}%`,
+                    right: `${50 / Math.min(rt.length, 6)}%`,
                   }}
                   aria-hidden
                 />
-                {struktur.rt.map((p, i) => (
+                {rt.map((p, i) => (
                   <div key={i} className="flex flex-col items-center">
                     <span className="hidden h-6 w-0.5 bg-line-brand lg:block" aria-hidden />
                     <div className="w-full">
@@ -171,8 +203,10 @@ export default function Profil() {
           )}
         </div>
       </Section>
+      )}
 
       {/* Lembaga */}
+      {profil.lembaga.length > 0 && (
       <Section>
         <SectionHeader
           eyebrow="Lembaga"
@@ -188,6 +222,7 @@ export default function Profil() {
           ))}
         </div>
       </Section>
+      )}
     </>
   )
 }

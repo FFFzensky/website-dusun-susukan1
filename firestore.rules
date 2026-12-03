@@ -45,9 +45,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Jumlah pengunjung per hari. Siapa pun hanya boleh menambah 1 pada tanggal hari ini (WIB).
+    function duaDigit(n) {
+      return n < 10 ? '0' + string(n) : string(n);
+    }
+    function hariIni() {
+      let t = request.time + duration.value(7, 'h');
+      return string(t.year()) + '-' + duaDigit(t.month()) + '-' + duaDigit(t.day());
+    }
+    match /kunjungan/{tanggal} {
+      allow read: if isAdmin();
+      allow create: if tanggal == hariIni()
+        && request.resource.data.keys().hasOnly(['jumlah']) && request.resource.data.jumlah == 1;
+      allow update: if tanggal == hariIni()
+        && request.resource.data.keys().hasOnly(['jumlah']) && request.resource.data.jumlah == resource.data.jumlah + 1;
+    }
+
     // Saran dari form Kontak: siapa pun boleh mengirim, hanya admin yang boleh membaca.
     match /saran/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['nama', 'kontak', 'pesan', 'tanggal', 'dibaca'])
+      allow create: if request.resource.data.keys().hasOnly(['nama', 'kontak', 'pesan', 'tanggal', 'dibaca', 'dibuat'])
+        && request.resource.data.get('dibuat', 0) is int
         && str(request.resource.data.nama, 80) && request.resource.data.nama.size() > 0
         && str(request.resource.data.kontak, 30)
         && str(request.resource.data.pesan, 600) && request.resource.data.pesan.size() > 0
@@ -58,7 +75,8 @@ service cloud.firestore {
 
     // Pendaftaran usaha dari halaman Potensi & UMKM.
     match /pendaftaran/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['namaUsaha', 'pemilik', 'rt', 'whatsapp', 'produk', 'tanggal'])
+      allow create: if request.resource.data.keys().hasOnly(['namaUsaha', 'pemilik', 'rt', 'whatsapp', 'produk', 'tanggal', 'dibuat'])
+        && request.resource.data.get('dibuat', 0) is int
         && str(request.resource.data.namaUsaha, 120) && request.resource.data.namaUsaha.size() > 0
         && str(request.resource.data.pemilik, 80)
         && str(request.resource.data.rt, 20)

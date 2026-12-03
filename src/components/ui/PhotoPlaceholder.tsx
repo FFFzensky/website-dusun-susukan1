@@ -21,7 +21,7 @@ export function Photo({ src, label, className, rounded = 'rounded-lg', showIcon 
   if (url) {
     return <img src={url} alt={label ?? ''} className={cn('object-cover', rounded, className)} loading="lazy" />
   }
-  if (src) {
+  if (src && url === undefined) {
     // Foto sedang dimuat dari database
     return <div aria-busy="true" className={cn('animate-pulse bg-muted', rounded, className)} />
   }

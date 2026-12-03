@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { addDoc, collection, doc, getDoc } from 'firebase/firestore'
+import { addDoc, collection, doc, getDoc, getDocFromCache } from 'firebase/firestore'
 import { db, firebaseAktif } from './firebase'
 
 /**
@@ -25,9 +25,12 @@ export async function simpanFoto(dataUrl: string): Promise<string> {
 function ambil(id: string): Promise<string> {
   if (cache.has(id)) return Promise.resolve(cache.get(id)!)
   if (!pending.has(id)) {
+    const ref = doc(db!, 'media', id)
     pending.set(
       id,
-      getDoc(doc(db!, 'media', id))
+      // Isi foto tidak pernah berubah, jadi salinan di browser selalu boleh dipakai.
+      getDocFromCache(ref)
+        .catch(() => getDoc(ref))
         .then((s) => {
           const data = (s.data()?.data as string | undefined) ?? ''
           cache.set(id, data)
@@ -39,22 +42,22 @@ function ambil(id: string): Promise<string> {
   return pending.get(id)!
 }
 
-/** Ubah nilai field foto menjadi URL yang bisa dipakai di <img>. */
+/** Ubah nilai field foto menjadi URL untuk <img>. `undefined` = masih dimuat, `''` = tidak ada / gagal. */
 export function useFotoUrl(src?: string): string | undefined {
   const isMedia = !!src?.startsWith('media:')
   const id = isMedia ? src!.slice(6) : ''
-  const [url, setUrl] = useState<string | undefined>(() => (isMedia ? cache.get(id) : undefined))
+  const [hasil, setHasil] = useState<{ id: string; url: string }>()
 
   useEffect(() => {
     if (!isMedia || !db) return
     let aktif = true
     ambil(id)
-      .then((u) => aktif && setUrl(u || undefined))
-      .catch(() => aktif && setUrl(undefined))
+      .catch(() => '')
+      .then((url) => aktif && setHasil({ id, url }))
     return () => {
       aktif = false
     }
   }, [src, id, isMedia])
 
-  return isMedia ? (cache.get(id) ?? url) : src
+  return isMedia ? (cache.get(id) ?? (hasil?.id === id ? hasil.url : undefined)) : src
 }

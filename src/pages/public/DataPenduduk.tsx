@@ -41,7 +41,9 @@ export default function DataPenduduk() {
   const t = totalPenduduk(p)
   const total = t.jiwa || 1
   const pct = (n: number) => `${((n / total) * 100).toFixed(1).replace('.', ',')}%`
-  const active = rincianTabs.find((t) => t.value === tab)!
+  const ada = (baris: { jumlah: number }[]) => baris.some((b) => b.jumlah > 0)
+  const tabs = rincianTabs.filter((x) => ada(p[x.value]))
+  const active = tabs.find((x) => x.value === tab) ?? tabs[0]
 
   return (
     <>
@@ -52,10 +54,17 @@ export default function DataPenduduk() {
         description={`Gambaran kependudukan ${site.namaDusun} dalam angka dan grafik yang mudah dibaca.`}
       />
 
+      {t.jiwa === 0 && !active && (
+        <Section>
+          <p className="text-body-lg text-fg-secondary">Data penduduk belum tersedia.</p>
+        </Section>
+      )}
+
+      {t.jiwa > 0 && (
       <Section>
         <div className="mb-8 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <SectionHeader eyebrow="Ringkasan" title="Dalam" accent="angka" />
-          <Badge tone="neutral">Diperbarui {p.diperbarui}</Badge>
+          {p.diperbarui && <Badge tone="neutral">Diperbarui {p.diperbarui}</Badge>}
         </div>
         <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
           <StatCard icon={<Users />} value={formatNumber(t.jiwa)} label="Jumlah penduduk" trend={r.trendPenduduk} />
@@ -67,12 +76,16 @@ export default function DataPenduduk() {
           <Panel title="Penduduk per RT" sub="Jumlah jiwa di setiap rukun tetangga">
             <ColumnChart data={p.perRT.map((x) => ({ label: x.label, jumlah: x.laki + x.perempuan }))} />
           </Panel>
-          <Panel title="Piramida penduduk" sub="Kelompok umur menurut jenis kelamin" className="self-start">
-            <PyramidChart data={p.piramida} />
-          </Panel>
+          {p.piramida.some((x) => x.laki + x.perempuan > 0) && (
+            <Panel title="Piramida penduduk" sub="Kelompok umur menurut jenis kelamin" className="self-start">
+              <PyramidChart data={p.piramida} />
+            </Panel>
+          )}
         </div>
       </Section>
+      )}
 
+      {active && (
       <Section tone="subtle">
         <div className="mb-8 flex flex-col gap-6 md:mb-12 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeader
@@ -81,20 +94,21 @@ export default function DataPenduduk() {
             accent="dekat"
             description="Pendidikan, pekerjaan, agama, dan status perkawinan warga."
           />
-          <Tabs<RincianKey> label="Kategori rincian" items={rincianTabs} value={tab} onChange={setTab} />
+          <Tabs<RincianKey> label="Kategori rincian" items={tabs} value={active.value} onChange={setTab} />
         </div>
         <div className="grid gap-6 lg:grid-cols-2">
           <Panel title={active.judul} sub={active.sub}>
-            <BarList data={p[tab]} />
+            <BarList data={p[active.value]} />
           </Panel>
           <Panel title={`Tabel ${active.label.toLowerCase()}`} sub="Jumlah dan persentase warga">
-            <DataTable data={p[tab]} head={[active.kolom, 'Jumlah']} />
+            <DataTable data={p[active.value]} head={[active.kolom, 'Jumlah']} />
           </Panel>
         </div>
         <p className="mt-8 text-body-sm text-fg-secondary md:mt-12">
-          Sumber: data Kadus dan kantor desa. Angka di halaman ini adalah contoh — ganti dengan data asli.
+          Sumber: data Kadus dan kantor desa.
         </p>
       </Section>
+      )}
     </>
   )
 }

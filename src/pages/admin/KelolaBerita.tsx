@@ -25,7 +25,14 @@ export default function KelolaBerita() {
   const [params] = useSearchParams()
   const [filter, setFilter] = useState<Filter>('semua')
   const [kat, setKat] = useState('Semua kategori')
-  const [q, setQ] = useState(params.get('q') ?? '')
+  const cari = params.get('q') ?? ''
+  const [q, setQ] = useState(cari)
+  const [asal, setAsal] = useState(cari)
+  if (asal !== cari) {
+    // Pencarian baru dari kotak "Cari berita" di bagian atas
+    setAsal(cari)
+    setQ(cari)
+  }
   const [page, setPage] = useState(1)
   const [hapus, setHapus] = useState<Berita | null>(null)
 

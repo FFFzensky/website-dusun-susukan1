@@ -1,6 +1,6 @@
 # Menyambungkan ke Firebase (database & hosting gratis)
 
-Tanpa langkah ini website tetap jalan dalam **mode demo** (data hanya tersimpan di browser).
+Tanpa langkah ini `npm run dev` tetap jalan dalam **mode demo** (data hanya tersimpan di browser), tetapi `npm run build` akan gagal supaya mode demo tidak pernah terbit ke publik.
 
 ## 1. Buat proyek Firebase
 
@@ -40,7 +40,7 @@ npm run deploy          # build + upload website ke Firebase Hosting
 
 Website tampil di `https://<projectId>.web.app`. Login admin di `/login`.
 
-Setelah login pertama kali, buka **Pengaturan → Database → Isi database dengan data contoh**, lalu ganti isinya lewat menu admin.
+Setelah login pertama kali, isi website lewat menu admin. Bagian yang belum diisi tidak tampil di website. Kalau database masih berisi data contoh, hapus lewat **Pengaturan → Database → Hapus data contoh**.
 
 ## 5. Domain sendiri (mis. www.susukan1.my.id)
 
@@ -55,7 +55,7 @@ Butuh Java 21+.
 npm run emulator        # Firestore + Auth emulator, panel di http://127.0.0.1:4000
 ```
 
-Buat `.env.local` berisi `VITE_FIREBASE_PROJECT_ID=demo-susukan1` dan `VITE_FIREBASE_EMULATOR=true`, lalu `npm run dev`.
+Buat `.env.emulator.local` berisi `VITE_FIREBASE_PROJECT_ID=demo-susukan1` dan `VITE_FIREBASE_EMULATOR=true`, lalu `npm run dev -- --mode emulator`.
 Buat akun & dokumen `admins` lewat panel emulator.
 
 > Di Windows dengan nama user yang mengandung spasi, emulator Firestore bisa gagal start. Atasi dengan

@@ -12,7 +12,7 @@ export function MapPreview({
   places,
   active,
   onSelect,
-  label = 'Embed Google My Maps',
+  label = 'Peta dusun',
   children,
 }: {
   className?: string

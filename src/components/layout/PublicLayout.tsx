@@ -1,7 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from './Header'
 import { Footer } from './Footer'
+import { useKontenSiap } from '../../data/hooks'
+import { catatKunjungan } from '../../lib/kunjungan'
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -18,7 +20,28 @@ function ScrollToTop() {
   return null
 }
 
+/** Siap setelah konten dari database tiba, atau paling lama 6 detik (koneksi lambat / offline). */
+function useSiapTampil() {
+  const { loaded } = useKontenSiap()
+  const [lama, setLama] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setLama(true), 6000)
+    return () => clearTimeout(t)
+  }, [])
+  return loaded || lama
+}
+
 export function PublicLayout() {
+  const siap = useSiapTampil()
+  useEffect(catatKunjungan, [])
+
+  if (!siap) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-page text-body text-fg-secondary" role="status">
+        Memuat…
+      </div>
+    )
+  }
   return (
     <div className="flex min-h-dvh flex-col">
       <ScrollToTop />

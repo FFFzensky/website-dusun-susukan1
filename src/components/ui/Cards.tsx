@@ -135,15 +135,17 @@ export function ProductCard({
             {priceFrom && 'Mulai '}
             {formatRupiah(price)}
           </p>
-          <a
-            href={waLink(whatsapp, `Halo, saya ingin memesan ${name}.`)}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Pesan ${name} lewat WhatsApp`}
-            className="flex size-10 items-center justify-center rounded-full bg-accent text-fg-on-accent transition hover:brightness-110"
-          >
-            <MessageCircle className="size-[18px]" aria-hidden />
-          </a>
+          {whatsapp && (
+            <a
+              href={waLink(whatsapp, `Halo, saya ingin memesan ${name}.`)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Pesan ${name} lewat WhatsApp`}
+              className="flex size-10 items-center justify-center rounded-full bg-accent text-fg-on-accent transition hover:brightness-110"
+            >
+              <MessageCircle className="size-[18px]" aria-hidden />
+            </a>
+          )}
         </div>
       </div>
     </article>

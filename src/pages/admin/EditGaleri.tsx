@@ -6,6 +6,7 @@ import { SelectField, TextField } from '../../components/ui/Form'
 import { Toast } from '../../components/ui/Modal'
 import { kategoriBerita } from '../../data/content'
 import { useKegiatan } from '../../data/hooks'
+import { hariIni } from '../../lib/format'
 
 export default function EditGaleri() {
   const [keg, setKeg] = useKegiatan()
@@ -71,7 +72,7 @@ export default function EditGaleri() {
         <ListEditor
           items={draft.agenda}
           onChange={(v) => ubah((d) => (d.agenda = v))}
-          blank={() => ({ tanggal: new Date().toISOString().slice(0, 10), judul: '', jam: '', tempat: '', kategori: 'Kegiatan' })}
+          blank={() => ({ tanggal: hariIni(), judul: '', jam: '', tempat: '', kategori: 'Kegiatan' })}
           addLabel="Tambah agenda"
           render={(a, set) => (
             <div className="flex flex-col gap-3">

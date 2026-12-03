@@ -10,26 +10,50 @@ import { Tabs } from '../../components/ui/Tabs'
 import { useSemuaBerita, useProduk, useSaran } from '../../data/hooks'
 import { useSession } from '../../lib/auth'
 import { cn } from '../../lib/cn'
-import { formatNumber, formatTanggal } from '../../lib/format'
+import { formatNumber, formatTanggal, hariIni } from '../../lib/format'
+import { useKunjungan } from '../../lib/kunjungan'
 
-/**
- * Data kunjungan masih CONTOH. Untuk angka asli, pasang Google Analytics / Plausible /
- * Cloudflare Web Analytics lalu ganti data di bawah dengan hasil API-nya.
- */
-const kunjungan = {
-  '7 hari': [
-    { l: 'Sen', v: 62 }, { l: 'Sel', v: 78 }, { l: 'Rab', v: 71 }, { l: 'Kam', v: 96 },
-    { l: 'Jum', v: 88 }, { l: 'Sab', v: 124 }, { l: 'Min', v: 109 },
-  ],
-  '30 hari': [
-    { l: 'Mg 1', v: 480 }, { l: 'Mg 2', v: 560 }, { l: 'Mg 3', v: 610 }, { l: 'Mg 4', v: 768 },
-  ],
-  '12 bulan': ['Des', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov'].map((l, i) => ({
-    l,
-    v: [860, 900, 1020, 980, 1150, 1210, 1080, 1300, 1720, 1650, 2050, 2418][i],
-  })),
-} as const
-type Rentang = keyof typeof kunjungan
+type Rentang = '7 hari' | '30 hari' | '12 bulan'
+const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
+
+/** Tanggal `n` hari sebelum `iso`. */
+function mundur(iso: string, n: number) {
+  const d = new Date(iso + 'T00:00:00Z')
+  d.setUTCDate(d.getUTCDate() - n)
+  return d.toISOString().slice(0, 10)
+}
+
+/** Bulan ("2026-12") `n` bulan sebelum `iso`. */
+function mundurBulan(iso: string, n: number) {
+  const d = new Date(iso.slice(0, 7) + '-01T00:00:00Z')
+  d.setUTCMonth(d.getUTCMonth() - n)
+  return d.toISOString().slice(0, 7)
+}
+
+const urut = (n: number) => Array.from({ length: n }, (_, i) => n - 1 - i)
+
+function grafikKunjungan(data: Record<string, number>, rentang: Rentang): { l: string; v: number }[] {
+  const ini = hariIni()
+  if (rentang === '7 hari')
+    return urut(7).map((n) => {
+      const t = mundur(ini, n)
+      return { l: HARI[new Date(t + 'T00:00:00Z').getUTCDay()], v: data[t] ?? 0 }
+    })
+  if (rentang === '30 hari')
+    // 6 batang, masing-masing 5 hari; labelnya hari pertama
+    return urut(6).map((n) => {
+      const hari = urut(5).map((k) => mundur(ini, n * 5 + k))
+      return { l: formatTanggal(hari[0]).split(' ').slice(0, 2).join(' '), v: hari.reduce((s, t) => s + (data[t] ?? 0), 0) }
+    })
+  return urut(12).map((n) => {
+    const b = mundurBulan(ini, n)
+    return { l: formatTanggal(b + '-01').split(' ')[1], v: totalBulan(data, b) }
+  })
+}
+
+function totalBulan(data: Record<string, number>, bulan: string) {
+  return Object.entries(data).reduce((s, [t, v]) => (t.startsWith(bulan) ? s + v : s), 0)
+}
 
 function sapaan() {
   const h = new Date().getHours()
@@ -48,8 +72,11 @@ export default function Dasbor() {
 
   const terbit = berita.filter((b) => b.status === 'Terbit').length
   const unread = saran.filter((s) => !s.dibaca).length
-  const data = kunjungan[rentang]
-  const max = Math.max(...data.map((d) => d.v))
+  const kunjungan = useKunjungan()
+  const data = grafikKunjungan(kunjungan, rentang)
+  const max = Math.max(1, ...data.map((d) => d.v))
+  const bulanIni = totalBulan(kunjungan, hariIni().slice(0, 7))
+  const bulanLalu = totalBulan(kunjungan, mundurBulan(hariIni(), 1))
   const terbaru = [...berita].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 3)
 
   return (
@@ -62,7 +89,7 @@ export default function Dasbor() {
               <span className="tracking-[-0.6px] text-fg-brand">{sapaan()}</span>{' '}
               <span className="tracking-[-0.45px] text-fg">{session?.nama}</span>
             </h2>
-            <p className="text-body text-fg-secondary">Berikut ringkasan website dusun minggu ini.</p>
+            <p className="text-body text-fg-secondary">Berikut ringkasan website dusun.</p>
           </div>
           <div className="flex gap-3">
             <ButtonLink to="/admin/umkm?baru=1" variant="secondary" size="sm" icon={<Plus />}>
@@ -75,7 +102,7 @@ export default function Dasbor() {
         </div>
 
         <div className="grid grid-cols-2 gap-4 md:gap-6 xl:grid-cols-4">
-          <StatCard icon={<Eye />} value="2.418" label="Pengunjung bulan ini (contoh)" trend="+18% dari bulan lalu" />
+          <StatCard icon={<Eye />} value={formatNumber(bulanIni)} label="Kunjungan bulan ini" trend={`${formatNumber(bulanLalu)} bulan lalu`} />
           <StatCard icon={<Newspaper />} value={formatNumber(terbit)} label="Berita terbit" trend={`${berita.length - terbit} draf`} />
           <StatCard icon={<ShoppingBag />} value={formatNumber(produk.length)} label="Produk UMKM" trend={`${produk.filter((p) => p.aktif).length} tampil`} />
           <StatCard icon={<MessageCircle />} value={formatNumber(saran.length)} label="Pesan masuk" trend={`${unread} belum dibaca`} />
@@ -86,7 +113,7 @@ export default function Dasbor() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-col gap-1">
                 <h3 className="text-h3 text-fg">Kunjungan website</h3>
-                <p className="text-body-sm text-fg-secondary">Pengunjung unik per hari (data contoh)</p>
+                <p className="text-body-sm text-fg-secondary">Setiap pengunjung dihitung sekali sehari</p>
               </div>
               <Tabs<Rentang> label="Rentang waktu" items={['7 hari', '30 hari', '12 bulan']} value={rentang} onChange={setRentang} />
             </div>

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { ImagePlus, Upload, X } from 'lucide-react'
 import { compressImage } from '../../lib/image'
 import { simpanFoto, useFotoUrl } from '../../lib/media'
+import { pesanError } from '../../lib/store'
 import { cn } from '../../lib/cn'
 
 function useUnggah(onChange: (ref: string | undefined) => void) {
@@ -15,7 +16,8 @@ function useUnggah(onChange: (ref: string | undefined) => void) {
       const data = await compressImage(file)
       onChange(await simpanFoto(data))
     } catch (e) {
-      setError((e as Error).message || 'Gagal mengunggah foto.')
+      const err = e as Error & { code?: string }
+      setError(err.code ? pesanError(err) : err.message || 'Gagal mengunggah foto.')
     } finally {
       setBusy(false)
     }

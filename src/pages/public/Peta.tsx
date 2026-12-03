@@ -63,7 +63,7 @@ export default function Peta() {
               ))}
             </div>
             <ul className="flex flex-col gap-1">
-              {places.length === 0 && <li className="p-3 text-body-sm text-fg-secondary">Tidak ada tempat yang cocok.</li>}
+              {places.length === 0 && <li className="p-3 text-body-sm text-fg-secondary">{peta.titik.length === 0 ? 'Belum ada tempat yang ditandai.' : 'Tidak ada tempat yang cocok.'}</li>}
               {places.map((t) => {
                 const Icon = iconKategori[t.kategori] ?? Home
                 const on = active === t.nama
@@ -111,7 +111,6 @@ export default function Peta() {
             places={places}
             active={active}
             onSelect={setActive}
-            label="Embed Google My Maps di sini"
           >
             <div className="absolute bottom-6 left-6 hidden flex-wrap gap-2 rounded-full border border-line bg-glass p-3 shadow-panel md:flex">
               {kategoriPeta.slice(0, 5).map((k) => (
@@ -122,9 +121,6 @@ export default function Peta() {
             </div>
           </MapPreview>
         </div>
-        <p className="mt-8 text-body-sm text-fg-secondary md:mt-12">
-          Tips: buat peta di Google My Maps, tandai setiap tempat sesuai kategori, lalu tempel kode embed-nya di sini.
-        </p>
       </Section>
     </>
   )

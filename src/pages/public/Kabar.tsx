@@ -10,7 +10,7 @@ import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { Tabs } from '../../components/ui/Tabs'
 import { useBerita, useKegiatan, useSitus } from '../../data/hooks'
 import { cn } from '../../lib/cn'
-import { formatTanggal } from '../../lib/format'
+import { formatTanggal, hariIni } from '../../lib/format'
 
 const PER_PAGE = 6
 const BULAN_PANJANG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
@@ -27,9 +27,10 @@ export function menitBaca(teks: string) {
 const filterTabs = ['Semua', 'Kegiatan', 'Kesehatan', 'Pertanian', 'Pengumuman', 'UMKM'] as const
 
 export default function Kabar() {
-  const [berita] = useBerita()
+  const [berita, , loaded] = useBerita()
   const [site] = useSitus()
-  const [{ agenda, album }] = useKegiatan()
+  const [{ agenda: semuaAgenda, album }] = useKegiatan()
+  const agenda = semuaAgenda.filter((a) => a.tanggal >= hariIni()).sort((a, b) => a.tanggal.localeCompare(b.tanggal))
   const [kat, setKat] = useState<string>('Semua')
   const [page, setPage] = useState(1)
 
@@ -97,7 +98,7 @@ export default function Kabar() {
 
         {shown.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line p-10 text-center text-body text-fg-secondary">
-            Belum ada kabar di kategori ini.
+            {!loaded ? 'Memuat kabar…' : terbit.length === 0 ? 'Belum ada kabar.' : 'Belum ada kabar lain di kategori ini.'}
           </p>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -139,6 +140,7 @@ export default function Kabar() {
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-8">
           <div className="flex flex-col gap-6">
             <SectionHeader eyebrow="Agenda" title="Kegiatan" accent="mendatang" />
+            {agenda.length === 0 && <p className="text-body text-fg-secondary">Belum ada kegiatan yang dijadwalkan.</p>}
             {agenda.map((a) => {
               const d = new Date(a.tanggal + 'T00:00:00')
               return (
@@ -150,7 +152,7 @@ export default function Kabar() {
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <p className="text-body font-semibold text-fg">{a.judul}</p>
                     <p className="text-body-sm text-fg-secondary">
-                      {a.jam} · {a.tempat}
+                      {[a.jam, a.tempat].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                   <span className="hidden sm:contents">
@@ -165,6 +167,7 @@ export default function Kabar() {
 
           <div className="flex flex-col gap-6">
             <SectionHeader eyebrow="Galeri" title="Album" accent="foto" />
+            {album.length === 0 && <p className="text-body text-fg-secondary">Belum ada album foto.</p>}
             <div className="grid grid-cols-2 gap-4">
               {album.map((al) => {
                 const inner = (
@@ -173,9 +176,11 @@ export default function Kabar() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" aria-hidden />
                     <div className="relative flex w-full flex-wrap items-center justify-between gap-2">
                       <span className="text-body font-semibold text-fg-on-dark">{al.judul}</span>
-                      <Badge tone="onDark" dot={false}>
-                        {al.jumlah} foto
-                      </Badge>
+                      {al.jumlah > 0 && (
+                        <Badge tone="onDark" dot={false}>
+                          {al.jumlah} foto
+                        </Badge>
+                      )}
                     </div>
                   </>
                 )

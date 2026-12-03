@@ -14,9 +14,9 @@ import { kategoriBerita, type Berita } from '../../data/content'
 import { useSemuaBerita } from '../../data/hooks'
 import { newId } from '../../lib/store'
 import { cn } from '../../lib/cn'
+import { hariIni } from '../../lib/format'
 
 const MAX_JUDUL = 120
-const today = () => new Date().toISOString().slice(0, 10)
 
 function ringkas(isi: string) {
   const first = isi.trim().split(/\n/)[0] ?? ''
@@ -37,7 +37,7 @@ export default function TulisBerita() {
         ringkasan: '',
         isi: '',
         kategori: 'Kegiatan',
-        tanggal: today(),
+        tanggal: hariIni(),
         status: 'Draf',
         penulis: 'Admin',
       },
@@ -45,25 +45,24 @@ export default function TulisBerita() {
   const [savedAt, setSavedAt] = useState<Date | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [hapus, setHapus] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [err, setErr] = useState('')
 
-  if (id && !existing) return <Navigate to="/admin/berita" replace />
+  if (id && !existing && !saving) return <Navigate to="/admin/berita" replace />
 
   const set = <K extends keyof Berita>(k: K, v: Berita[K]) => setForm((f) => ({ ...f, [k]: v }))
 
-  const save = (status: Berita['status']) => {
+  const save = async (status: Berita['status']) => {
     if (!form.judul.trim()) {
       setErr('Judul berita wajib diisi.')
       return
     }
     setErr('')
     const next: Berita = { ...form, status, ringkasan: form.ringkasan.trim() || ringkas(form.isi) }
-    try {
-      setBerita((prev) => (prev.some((b) => b.id === next.id) ? prev.map((b) => (b.id === next.id ? next : b)) : [next, ...prev]))
-    } catch {
-      setToast('Gagal menyimpan — penyimpanan browser penuh. Coba foto yang lebih kecil.')
-      return
-    }
+    setSaving(true)
+    const ok = await setBerita((prev) => (prev.some((b) => b.id === next.id) ? prev.map((b) => (b.id === next.id ? next : b)) : [next, ...prev]))
+    setSaving(false)
+    if (!ok) return
     setForm(next)
     setSavedAt(new Date())
     if (status === 'Terbit') {
@@ -141,10 +140,10 @@ export default function TulisBerita() {
                 className="size-4 accent-[var(--color-bg-accent)]"
               />
             </label>
-            <Button icon={<Send />} className="w-full" onClick={() => save('Terbit')}>
-              {form.status === 'Terbit' ? 'Simpan & terbitkan' : 'Terbitkan'}
+            <Button icon={<Send />} className="w-full" disabled={saving} onClick={() => save('Terbit')}>
+              {saving ? 'Menyimpan…' : form.status === 'Terbit' ? 'Simpan & terbitkan' : 'Terbitkan'}
             </Button>
-            <Button variant="secondary" icon={<Check />} className="w-full" onClick={() => save('Draf')}>
+            <Button variant="secondary" icon={<Check />} className="w-full" disabled={saving} onClick={() => save('Draf')}>
               {form.status === 'Terbit' ? 'Jadikan draf' : 'Simpan draf'}
             </Button>
             {existing && (
@@ -177,9 +176,12 @@ export default function TulisBerita() {
         open={hapus}
         name={form.judul}
         onCancel={() => setHapus(false)}
-        onConfirm={() => {
-          setBerita((prev) => prev.filter((b) => b.id !== form.id))
-          navigate('/admin/berita', { replace: true })
+        onConfirm={async () => {
+          setHapus(false)
+          setSaving(true)
+          const ok = await setBerita((prev) => prev.filter((b) => b.id !== form.id))
+          setSaving(false)
+          if (ok) navigate('/admin/berita', { replace: true })
         }}
       />
       <Toast message={toast} onDone={() => setToast(null)} />

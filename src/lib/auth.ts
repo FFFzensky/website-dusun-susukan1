@@ -5,6 +5,7 @@ import {
   connectAuthEmulator,
   getAuth,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
   signOut,
@@ -103,8 +104,25 @@ export async function login(user: string, pass: string, ingat: boolean): Promise
   }
 }
 
+/** Kirim email untuk membuat kata sandi baru. Mengembalikan pesan error, atau null kalau berhasil. */
+export async function kirimResetSandi(email: string): Promise<string | null> {
+  if (!auth) return 'Tidak tersedia di mode demo.'
+  if (!email.trim()) return 'Isi email dulu, lalu tekan “Lupa kata sandi?”.'
+  try {
+    await sendPasswordResetEmail(auth, email.trim())
+    return null
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? ''
+    if (code.includes('user-not-found')) return null // jangan bocorkan email mana yang terdaftar
+    if (code.includes('invalid-email')) return 'Format email tidak benar.'
+    if (code.includes('network')) return 'Tidak tersambung ke internet.'
+    return 'Gagal mengirim email. Coba lagi nanti.'
+  }
+}
+
 export async function logout() {
   current = null
+  emit() // tutup halaman admin dulu supaya tidak ada data yang dibaca tanpa izin
   if (firebaseAktif && auth) await signOut(auth)
   try {
     sessionStorage.removeItem(KEY)

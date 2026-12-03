@@ -38,9 +38,11 @@ export function Footer() {
                   <img src="/images/icons/youtube.svg" alt="" width={18} height={18} />
                 </a>
               )}
-              <a href={waLink(k.whatsapp)} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={socialBtn}>
-                <MessageCircle className="size-[18px]" />
-              </a>
+              {k.whatsapp && (
+                <a href={waLink(k.whatsapp)} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={socialBtn}>
+                  <MessageCircle className="size-[18px]" />
+                </a>
+              )}
             </div>
           </div>
 
@@ -55,26 +57,37 @@ export function Footer() {
 
           <div className="flex flex-col gap-3 text-body-sm text-fg-on-dark-muted">
             <p className="text-caption">Kontak</p>
-            <p className="flex items-center gap-2">
-              <MapPin className="size-4 shrink-0 text-fg-on-dark" /> {k.alamat}
-            </p>
-            <p className="flex items-center gap-2">
-              <Phone className="size-4 shrink-0 text-fg-on-dark" /> {k.telepon}
-            </p>
-            <a href={`mailto:${k.email}`} className="flex items-center gap-2 hover:underline">
-              <Mail className="size-4 shrink-0 text-fg-on-dark" /> {k.email}
-            </a>
-            <p className="flex items-center gap-2">
-              <Clock className="size-4 shrink-0 text-fg-on-dark" /> {k.jamLayanan}
-            </p>
+            {k.alamat && (
+              <p className="flex items-center gap-2">
+                <MapPin className="size-4 shrink-0 text-fg-on-dark" /> {k.alamat}
+              </p>
+            )}
+            {k.telepon && (
+              <p className="flex items-center gap-2">
+                <Phone className="size-4 shrink-0 text-fg-on-dark" /> {k.telepon}
+              </p>
+            )}
+            {k.email && (
+              <a href={`mailto:${k.email}`} className="flex items-center gap-2 hover:underline">
+                <Mail className="size-4 shrink-0 text-fg-on-dark" /> {k.email}
+              </a>
+            )}
+            {k.jamLayanan && (
+              <p className="flex items-center gap-2">
+                <Clock className="size-4 shrink-0 text-fg-on-dark" /> {k.jamLayanan}
+              </p>
+            )}
+            <Link to="/kontak" className="text-fg-on-dark hover:underline">
+              Kirim pesan
+            </Link>
           </div>
         </div>
 
         <div className="flex flex-col gap-2 border-t border-line-glass-dark pt-6 text-body-sm text-fg-on-dark-muted md:flex-row md:justify-between">
           <p>
-            © {TAHUN} {site.namaDusun}, {site.desa}
+            © {TAHUN} {[site.namaDusun, site.desa].filter(Boolean).join(', ')}
           </p>
-          <p>Dirancang oleh {site.kampusKKN}</p>
+          {site.kampusKKN && <p>Dirancang oleh {site.kampusKKN}</p>}
         </div>
       </div>
     </footer>
