@@ -88,7 +88,7 @@ export function Dropzone({
               </>
             )}
           </span>
-          <span className="text-body-sm text-fg-secondary">JPG atau PNG. Foto otomatis dikecilkan. Disarankan foto mendatar.</span>
+          <span className="text-body-sm text-fg-secondary">JPG, PNG, atau WebP. Foto otomatis diubah ke WebP. Disarankan foto mendatar.</span>
         </button>
       )}
       <input
