@@ -23,7 +23,7 @@ import { Section, HeaderRow } from '../../components/layout/Section'
 import { SectionHeader } from '../../components/ui/SectionHeader'
 import { Badge } from '../../components/ui/Badge'
 import { ButtonA, ButtonLink } from '../../components/ui/Button'
-import { NewsCard, PersonCard, PotensiCard, ProductCard, StatCard } from '../../components/ui/Cards'
+import { NewsCard, PersonCard, PotensiCard, StatCard, UmkmCard } from '../../components/ui/Cards'
 import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { cn } from '../../lib/cn'
 import { formatNumber, formatTanggal, waLink } from '../../lib/format'
@@ -69,7 +69,7 @@ function Hero() {
           {site.namaDusun}
         </h1>
         <p className="max-w-[640px] text-body md:text-body-lg text-fg-on-dark opacity-85">
-          Kenali profil, data warga, potensi alam, produk UMKM, dan kabar kegiatan dusun kami dalam satu tempat.
+          Kenali profil, data warga, potensi alam, UMKM, dan kabar kegiatan dusun kami dalam satu tempat.
         </p>
         <form
           onSubmit={submit}
@@ -80,7 +80,7 @@ function Hero() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari berita, produk UMKM, atau tempat…"
+            placeholder="Cari berita, UMKM, atau tempat…"
             aria-label="Cari"
             className="min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-fg-secondary"
           />
@@ -98,7 +98,7 @@ function Hero() {
 
 const quick = [
   { icon: Home, title: 'Profil Dusun', short: 'Profil', sub: 'Sejarah & pengurus', to: '/profil' },
-  { icon: Store, title: 'Potensi & UMKM', short: 'Potensi & UMKM', sub: 'Produk warga', to: '/potensi' },
+  { icon: Store, title: 'Potensi & UMKM', short: 'Potensi & UMKM', sub: 'Usaha warga', to: '/potensi' },
   { icon: MapPin, title: 'Peta Dusun', short: 'Peta', sub: 'Lokasi penting', to: '/peta' },
   { icon: Newspaper, title: 'Kabar Dusun', short: 'Kabar', sub: 'Kegiatan terbaru', to: '/kabar' },
 ]
@@ -257,37 +257,27 @@ function PotensiSection() {
 }
 
 function ProdukSection() {
-  const produk = useProduk()[0].filter((p) => p.aktif)
+  const produk = useProduk()[0].filter((p) => p.aktif && p.nama)
   if (produk.length === 0) return null
   return (
     <Section>
       <HeaderRow
         action={
           <ButtonLink to="/potensi#katalog" variant="secondary" size="sm" icon={<ArrowUpRight />}>
-            Semua produk
+            Semua UMKM
           </ButtonLink>
         }
       >
         <SectionHeader
           eyebrow="Beli dari dusun"
-          title="Produk"
+          title="UMKM"
           accent="warga"
-          description="Dukung usaha warga — pesan langsung lewat WhatsApp."
+          description="Dukung usaha warga — kunjungi tokonya langsung."
         />
       </HeaderRow>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {produk.slice(0, 4).map((p) => (
-          <ProductCard
-            key={p.id}
-            name={p.nama}
-            category={p.kategori}
-            owner={p.pemilik}
-            rt={p.rt}
-            price={p.harga}
-            priceFrom={p.hargaMulai}
-            whatsapp={p.whatsapp}
-            photo={p.foto}
-          />
+        {produk.slice(0, 6).map((p) => (
+          <UmkmCard key={p.id} name={p.nama} gmaps={p.gmaps} photo={p.foto} />
         ))}
       </div>
     </Section>
@@ -296,7 +286,9 @@ function ProdukSection() {
 
 function PetaSection() {
   const [peta] = usePeta()
+  const adaUmkm = useProduk()[0].some((p) => p.aktif && p.nama)
   if (!peta.embedUrl && peta.titik.length === 0) return null
+  const kategori = [...kategoriPeta.filter((k) => peta.titik.some((t) => t.kategori === k)), ...(adaUmkm ? ['UMKM'] : [])]
   return (
     <Section tone="brand">
       <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
@@ -306,10 +298,10 @@ function PetaSection() {
             eyebrow="Peta"
             title="Jelajahi"
             accent="tiap sudutnya"
-            description="Temukan tempat ibadah, sekolah, posyandu, UMKM, dan rumah pengurus di peta interaktif."
+            description="Temukan tempat ibadah, sekolah, tempat sejarah, fasilitas umum, rumah tokoh masyarakat, dan UMKM di peta interaktif."
           />
           <div className="flex flex-wrap gap-2">
-            {kategoriPeta.map((k) => (
+            {kategori.map((k) => (
               <Badge key={k} tone="onDark">
                 {k}
               </Badge>
@@ -319,7 +311,7 @@ function PetaSection() {
             Buka peta lengkap
           </ButtonLink>
         </div>
-        <MapPreview className="h-[360px] w-full flex-1 rounded-xl border border-line-glass-dark md:h-[520px]" />
+        <MapPreview className="aspect-square w-full flex-1 rounded-xl border border-line-glass-dark md:aspect-auto md:h-[520px]" />
       </div>
     </Section>
   )

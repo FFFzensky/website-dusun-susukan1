@@ -1,6 +1,6 @@
 /**
  * Data contoh berita & produk UMKM (dipakai sampai database diisi).
- * Diubah lewat panel admin → Berita / Produk UMKM.
+ * Diubah lewat panel admin → Berita / UMKM.
  */
 
 export type Berita = {
@@ -17,17 +17,14 @@ export type Berita = {
   sorotan?: boolean
 }
 
+/** UMKM warga: foto, nama toko/usaha, dan lokasinya di Google Maps. */
 export type Produk = {
   id: string
+  /** Nama toko / UMKM */
   nama: string
-  kategori: string
-  pemilik: string
-  rt: string
-  harga: number
-  /** true = tampil "Mulai RpX" (untuk jasa) */
-  hargaMulai?: boolean
-  whatsapp: string
-  deskripsi: string
+  /** Link lokasi di Google Maps */
+  gmaps: string
+  /** Foto toko / produk (id media atau URL) */
   foto?: string
   /** true = tampil di website */
   aktif: boolean
@@ -36,7 +33,6 @@ export type Produk = {
 }
 
 export const kategoriBerita = ['Kegiatan', 'Pengumuman', 'Kesehatan', 'UMKM', 'Pertanian'] as const
-export const kategoriProduk = ['Makanan', 'Minuman', 'Kerajinan', 'Pertanian', 'Jasa'] as const
 
 const lengkapi = '\n\n[Lengkapi isi berita ini lewat halaman admin → Kelola Berita.]'
 
@@ -117,12 +113,7 @@ export const seedBerita: Berita[] = [
 ]
 
 export const seedProduk: Produk[] = [
-  { id: 'p1', nama: 'Keripik singkong', kategori: 'Makanan', pemilik: '[Nama Pemilik]', rt: 'RT 02', harga: 15000, whatsapp: '', deskripsi: '', aktif: true },
-  { id: 'p2', nama: 'Gula aren cetak', kategori: 'Makanan', pemilik: '[Nama Pemilik]', rt: 'RT 01', harga: 25000, whatsapp: '', deskripsi: '', aktif: true },
-  { id: 'p3', nama: 'Tas anyaman bambu', kategori: 'Kerajinan', pemilik: '[Nama Pemilik]', rt: 'RT 03', harga: 45000, whatsapp: '', deskripsi: '', aktif: true },
-  { id: 'p4', nama: 'Madu hutan', kategori: 'Makanan', pemilik: '[Nama Pemilik]', rt: 'RT 04', harga: 70000, whatsapp: '', deskripsi: '', aktif: true },
-  { id: 'p5', nama: 'Peyek kacang', kategori: 'Makanan', pemilik: '[Nama Pemilik]', rt: 'RT 02', harga: 12000, whatsapp: '', deskripsi: '', aktif: true },
-  { id: 'p6', nama: 'Wedang jahe instan', kategori: 'Minuman', pemilik: '[Nama Pemilik]', rt: 'RT 01', harga: 18000, whatsapp: '', deskripsi: '', aktif: true },
-  { id: 'p7', nama: 'Tampah bambu', kategori: 'Kerajinan', pemilik: '[Nama Pemilik]', rt: 'RT 03', harga: 30000, whatsapp: '', deskripsi: '', aktif: true },
-  { id: 'p8', nama: 'Jasa jahit', kategori: 'Jasa', pemilik: '[Nama Pemilik]', rt: 'RT 04', harga: 20000, hargaMulai: true, whatsapp: '', deskripsi: '', aktif: true },
+  { id: 'p1', nama: '[Nama Toko / UMKM 1]', gmaps: '', aktif: true },
+  { id: 'p2', nama: '[Nama Toko / UMKM 2]', gmaps: '', aktif: true },
+  { id: 'p3', nama: '[Nama Toko / UMKM 3]', gmaps: '', aktif: true },
 ]

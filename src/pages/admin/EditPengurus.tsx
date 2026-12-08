@@ -1,12 +1,14 @@
 import { useState } from 'react'
+import { MapPinned } from 'lucide-react'
 import { AdminPage } from '../../components/admin/AdminLayout'
 import { EditorCard, ListEditor, SaveBar, useDraft } from '../../components/admin/Editor'
 import { FotoKecil } from '../../components/admin/Dropzone'
+import { Button } from '../../components/ui/Button'
 import { SelectField, TextArea, TextField } from '../../components/ui/Form'
 import { Toast } from '../../components/ui/Modal'
 import { ikonLembaga } from '../../components/ui/ikonLembaga'
 import { useProfil } from '../../data/hooks'
-import type { Lembaga, Orang } from '../../data/konten'
+import { strukturPapan, type Lembaga, type Orang } from '../../data/konten'
 
 function OrangFields({ o, set }: { o: Orang; set: (p: Partial<Orang>) => void }) {
   return (
@@ -43,22 +45,47 @@ export default function EditPengurus() {
   const s = draft.struktur
   return (
     <AdminPage title="Pengurus" crumb="Pengurus">
-      <EditorCard title="Struktur organisasi" desc="Bagan di halaman Profil: Kepala Dusun → Ketua RW → Ketua RT.">
+      <EditorCard title="Struktur organisasi" desc="Bagan di halaman Profil: Kepala Dukuh → Kepala RW → Kepala RT.">
+        <div className="flex flex-col gap-3 rounded-lg border border-line bg-subtle p-4 sm:flex-row sm:items-center">
+          <p className="flex-1 text-body-sm text-fg-secondary">
+            Isi nama & jabatan sesuai Papan Peta Informasi Susukan 1: Kepala Dukuh, 2 Kepala RW, dan 5 Kepala RT. Foto yang sudah ada di posisi
+            yang sama tetap dipakai. Belum tersimpan sebelum menekan Simpan.
+          </p>
+          <Button
+            variant="secondary"
+            icon={<MapPinned />}
+            onClick={() =>
+              ubah((d) => {
+                const pakaiFoto = (baru: Orang, lama?: Orang) => ({ ...baru, foto: lama?.foto ?? '' })
+                d.struktur.kadus = pakaiFoto(strukturPapan.kadus, d.struktur.kadus)
+                d.struktur.rw = strukturPapan.rw.map((o, i) => pakaiFoto(o, d.struktur.rw[i]))
+                d.struktur.rt = strukturPapan.rt.map((o, i) => pakaiFoto(o, d.struktur.rt[i]))
+              })
+            }
+          >
+            Isi dari papan peta
+          </Button>
+        </div>
         <TextField label="Periode" value={draft.periode} onChange={(e) => ubah((d) => (d.periode = e.target.value))} helper="mis. 2024–2029" />
         <div className="rounded-lg border border-line bg-subtle p-4">
-          <p className="mb-3 text-caption text-fg-secondary">Kepala Dusun</p>
+          <p className="mb-3 text-caption text-fg-secondary">Kepala Dukuh</p>
           <OrangFields o={s.kadus} set={(p) => ubah((d) => Object.assign(d.struktur.kadus, p))} />
         </div>
-        <div className="rounded-lg border border-line bg-subtle p-4">
-          <p className="mb-3 text-caption text-fg-secondary">Ketua RW</p>
-          <OrangFields o={s.rw} set={(p) => ubah((d) => Object.assign(d.struktur.rw, p))} />
-        </div>
-        <p className="pt-2 text-body-sm font-medium text-fg">Ketua RT</p>
+        <p className="pt-2 text-body-sm font-medium text-fg">Kepala RW</p>
+        <ListEditor
+          items={s.rw}
+          onChange={(v) => ubah((d) => (d.struktur.rw = v))}
+          blank={() => ({ nama: '', jabatan: `Kepala RW ${s.rw.length + 1}`, foto: '' })}
+          addLabel="Tambah Kepala RW"
+          max={4}
+          render={(o, set) => <OrangFields o={o} set={set} />}
+        />
+        <p className="pt-2 text-body-sm font-medium text-fg">Kepala RT</p>
         <ListEditor
           items={s.rt}
           onChange={(v) => ubah((d) => (d.struktur.rt = v))}
-          blank={() => ({ nama: '', jabatan: `Ketua RT ${String(s.rt.length + 1).padStart(2, '0')}`, foto: '' })}
-          addLabel="Tambah Ketua RT"
+          blank={() => ({ nama: '', jabatan: `Kepala RT ${s.rt.length + 1}`, foto: '' })}
+          addLabel="Tambah Kepala RT"
           max={6}
           render={(o, set) => <OrangFields o={o} set={set} />}
         />

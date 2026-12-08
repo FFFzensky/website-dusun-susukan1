@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, MessageCircle, TrendingUp } from 'lucide-react'
+import { ArrowUpRight, MapPin, TrendingUp } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { Badge } from './Badge'
 import { Photo } from './PhotoPlaceholder'
-import { formatRupiah, waLink } from '../../lib/format'
 
 export const glassCard = 'bg-glass border border-line-glass rounded-xl shadow-panel'
 
@@ -97,56 +96,26 @@ export function PotensiCard({
   )
 }
 
-/** Kartu produk UMKM: foto + label kategori, nama, pemilik, harga, tombol WhatsApp. */
-export function ProductCard({
-  name,
-  category,
-  owner,
-  rt,
-  price,
-  priceFrom,
-  whatsapp,
-  photo,
-}: {
-  name: string
-  category: string
-  owner: string
-  rt: string
-  price: number
-  priceFrom?: boolean
-  whatsapp?: string
-  photo?: string
-}) {
+/** Kartu UMKM: foto, nama toko / usaha, dan tombol lokasi Google Maps. */
+export function UmkmCard({ name, gmaps, photo }: { name: string; gmaps?: string; photo?: string }) {
   return (
     <article className={cn(glassCard, 'flex min-w-0 flex-col gap-2 p-2')}>
-      <div className="relative">
-        <Photo src={photo} label={`Foto ${name.toLowerCase()}`} className="h-[220px] w-full" />
-        <Badge tone="neutral" className="absolute top-3 left-3">
-          {category}
-        </Badge>
-      </div>
-      <div className="flex flex-col gap-1 p-3">
-        <h3 className="text-body font-semibold text-fg">{name}</h3>
-        <p className="text-body-sm text-fg-secondary">
-          {rt} · {owner}
-        </p>
-        <div className="flex items-center justify-between pt-3">
-          <p className="text-h3 text-fg">
-            {priceFrom && 'Mulai '}
-            {formatRupiah(price)}
-          </p>
-          {whatsapp && (
-            <a
-              href={waLink(whatsapp, `Halo, saya ingin memesan ${name}.`)}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Pesan ${name} lewat WhatsApp`}
-              className="flex size-10 items-center justify-center rounded-full bg-accent text-fg-on-accent transition hover:brightness-110"
-            >
-              <MessageCircle className="size-[18px]" aria-hidden />
-            </a>
-          )}
-        </div>
+      <Photo src={photo} label={`Foto ${name}`} className="h-[200px] w-full" />
+      <div className="flex items-center gap-3 p-3">
+        <h3 className="min-w-0 flex-1 text-body font-semibold text-fg">{name}</h3>
+        {gmaps && (
+          <a
+            href={gmaps}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Lokasi ${name} di Google Maps`}
+            title="Buka di Google Maps"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-2 text-body-sm font-medium text-fg-on-accent transition hover:brightness-110"
+          >
+            <MapPin className="size-4" aria-hidden />
+            Maps
+          </a>
+        )}
       </div>
     </article>
   )

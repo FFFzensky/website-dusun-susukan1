@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { Sparkles } from 'lucide-react'
 import { AdminPage } from '../../components/admin/AdminLayout'
 import { EditorCard, ListEditor, SaveBar, useDraft } from '../../components/admin/Editor'
 import { Dropzone, FotoKecil } from '../../components/admin/Dropzone'
 import { TextArea, TextField } from '../../components/ui/Form'
 import { Toast } from '../../components/ui/Modal'
+import { Button } from '../../components/ui/Button'
+import { potensiSusukan } from '../../data/konten'
 import { usePotensi } from '../../data/hooks'
 
 export default function EditPotensi() {
@@ -27,6 +30,18 @@ export default function EditPotensi() {
   const u = draft.unggulan
   return (
     <AdminPage title="Potensi" crumb="Potensi">
+      <div className="flex flex-col gap-3 rounded-lg border border-line bg-subtle p-4 sm:flex-row sm:items-center">
+        <p className="flex-1 text-body-sm text-fg-secondary">
+          Isi otomatis dengan potensi Susukan 1 dari sumber publik: makam &amp; haul Simbah Susuk (unggulan), batik khas Susukan (warisan budaya), yoni Pesanggrahan Handoko, dan talang air peninggalan Belanda. Isi lama (termasuk foto) akan diganti; belum tersimpan sebelum menekan Simpan.
+        </p>
+        <Button
+          variant="secondary"
+          icon={<Sparkles />}
+          onClick={() => ubah((d) => Object.assign(d, structuredClone(potensiSusukan)))}
+        >
+          Isi potensi Susukan 1
+        </Button>
+      </div>
       <EditorCard title="Potensi unggulan" desc="Kartu besar di halaman Potensi & UMKM, juga kartu pertama di Beranda.">
         <div className="grid gap-4 sm:grid-cols-3">
           <TextField label="Kategori" value={u.kategori} onChange={(e) => ubah((d) => (d.unggulan.kategori = e.target.value))} />

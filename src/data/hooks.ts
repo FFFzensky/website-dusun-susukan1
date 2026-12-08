@@ -52,7 +52,16 @@ export const useSemuaBerita = () => useCollection<Berita>('berita', seedBerita)
 export const useProduk = () => useCollection<Produk>('produk', seedProduk)
 
 export const useSitus = () => useDocument<Situs>('konten/situs', awalSitus)
-export const useProfil = () => useDocument<Profil>('konten/profil', awalProfil)
+/** Data lama menyimpan satu Ketua RW sebagai objek; sekarang daftar (bisa lebih dari satu RW). */
+function rapikanProfil(p: Profil): Profil {
+  const rw = p.struktur.rw as Profil['struktur']['rw'] | Profil['struktur']['rw'][number] | undefined
+  return Array.isArray(rw) ? p : { ...p, struktur: { ...p.struktur, rw: rw ? [rw] : [] } }
+}
+export const useProfil = () => {
+  const [nilai, set, loaded, segar] = useDocument<Profil>('konten/profil', awalProfil)
+  const rapi = useMemo(() => rapikanProfil(nilai), [nilai])
+  return [rapi, set, loaded, segar] as const
+}
 export const usePotensi = () => useDocument<PotensiDoc>('konten/potensi', awalPotensi)
 export const useKegiatan = () => useDocument<Kegiatan>('konten/kegiatan', awalKegiatan)
 export const usePeta = () => useDocument<Peta>('konten/peta', awalPeta)
@@ -79,11 +88,15 @@ export function useSaran() {
 
 export type Pendaftaran = {
   id: string
+  /** Nama toko / UMKM */
   namaUsaha: string
-  pemilik: string
-  rt: string
-  whatsapp: string
-  produk: string
+  /** Link lokasi Google Maps */
+  gmaps?: string
+  /** Field formulir lama — hanya ada di pendaftaran sebelum formulir disederhanakan */
+  pemilik?: string
+  rt?: string
+  whatsapp?: string
+  produk?: string
   tanggal: string
   dibuat?: number
 }

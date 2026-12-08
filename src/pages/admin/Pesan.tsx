@@ -103,10 +103,18 @@ export default function Pesan() {
                   <span className="text-body font-semibold text-fg">{d.namaUsaha}</span>
                   <span className="text-body-sm text-fg-secondary">{formatTanggal(d.tanggal)}</span>
                 </div>
-                <span className="text-body-sm text-fg-secondary">
-                  {d.pemilik} · {d.rt} · {d.whatsapp}
-                </span>
-                <p className="text-body whitespace-pre-line text-fg">{d.produk}</p>
+                {d.gmaps && (
+                  <a href={d.gmaps} target="_blank" rel="noreferrer" className="text-body-sm break-all text-fg-brand hover:underline">
+                    {d.gmaps}
+                  </a>
+                )}
+                {/* Pendaftaran lama (sebelum formulir disederhanakan) */}
+                {(d.pemilik || d.produk) && (
+                  <p className="text-body-sm whitespace-pre-line text-fg-secondary">
+                    {[d.pemilik, d.rt, d.whatsapp].filter(Boolean).join(' · ')}
+                    {d.produk ? `\n${d.produk}` : ''}
+                  </p>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -119,24 +127,19 @@ export default function Pesan() {
                       {
                         id: newId(),
                         nama: d.namaUsaha,
-                        kategori: 'Makanan',
-                        pemilik: d.pemilik,
-                        rt: d.rt,
-                        harga: 0,
-                        whatsapp: d.whatsapp,
-                        deskripsi: d.produk,
+                        gmaps: d.gmaps ?? '',
                         aktif: false,
                         menunggu: true,
                       },
                       ...p,
                     ])
-                    // Pendaftaran baru dihapus setelah produknya benar-benar tersimpan
+                    // Pendaftaran baru dihapus setelah UMKM-nya benar-benar tersimpan
                     if (ok) await setDaftar((p) => p.filter((x) => x.id !== d.id))
                     setProses(false)
                     if (ok) navigate('/admin/umkm')
                   }}
                 >
-                  Jadikan produk
+                  Jadikan UMKM
                 </Button>
                 <IconButton tone="danger" aria-label="Hapus pendaftaran" onClick={() => setDaftar((p) => p.filter((x) => x.id !== d.id))}>
                   <Trash2 />

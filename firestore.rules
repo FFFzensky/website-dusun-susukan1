@@ -75,13 +75,11 @@ service cloud.firestore {
 
     // Pendaftaran usaha dari halaman Potensi & UMKM.
     match /pendaftaran/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['namaUsaha', 'pemilik', 'rt', 'whatsapp', 'produk', 'tanggal', 'dibuat'])
+      // Formulir cukup berisi nama toko / UMKM dan link lokasi Google Maps.
+      allow create: if request.resource.data.keys().hasOnly(['namaUsaha', 'gmaps', 'tanggal', 'dibuat'])
         && request.resource.data.get('dibuat', 0) is int
         && str(request.resource.data.namaUsaha, 120) && request.resource.data.namaUsaha.size() > 0
-        && str(request.resource.data.pemilik, 80)
-        && str(request.resource.data.rt, 20)
-        && str(request.resource.data.whatsapp, 30)
-        && str(request.resource.data.produk, 1000)
+        && str(request.resource.data.gmaps, 500)
         && str(request.resource.data.tanggal, 10);
       allow read, update, delete: if isAdmin();
     }

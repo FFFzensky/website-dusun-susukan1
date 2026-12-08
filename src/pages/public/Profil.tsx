@@ -1,4 +1,4 @@
-import { createElement, Fragment } from 'react'
+import { createElement } from 'react'
 import { Grid2x2, Map, MapPin, Maximize, TrendingUp, Users } from 'lucide-react'
 import { PageHero } from '../../components/layout/PageHero'
 import { Section } from '../../components/layout/Section'
@@ -24,9 +24,10 @@ export default function Profil() {
   ].filter((s) => s.nilai)
   const batas = geo.batas.filter((b) => b.wilayah)
   const rt = struktur.rt.filter((p) => p.nama)
+  const rw = struktur.rw.filter((p) => p.nama)
   const adaSejarah = sejarah.paragraf.some(Boolean) || sejarah.timeline.length > 0
   const adaWilayah = stats.length > 0 || batas.length > 0 || !!geo.fotoPeta
-  const adaPengurus = !!struktur.kadus.nama || !!struktur.rw.nama || rt.length > 0
+  const adaPengurus = !!struktur.kadus.nama || rw.length > 0 || rt.length > 0
   const adaIsi = adaSejarah || !!profil.visi || profil.misi.length > 0 || adaWilayah || adaPengurus || profil.lembaga.length > 0
 
   return (
@@ -164,19 +165,26 @@ export default function Profil() {
           description={`Susunan pengurus ${site.namaDusun}${profil.periode ? ` periode ${profil.periode}` : ''}.`}
         />
         <div className="mt-8 flex flex-col items-center md:mt-12">
-          {[struktur.kadus, struktur.rw]
-            .filter((p) => p.nama)
-            .map((p, i) => (
-              <Fragment key={p.jabatan}>
-                {i > 0 && <span className="h-8 w-0.5 bg-line-brand" aria-hidden />}
-                <div className="w-full max-w-[232px]">
-                  <PersonCard name={p.nama} role={p.jabatan} photo={p.foto} />
-                </div>
-              </Fragment>
-            ))}
+          {struktur.kadus.nama && (
+            <div className="w-full max-w-[232px]">
+              <PersonCard name={struktur.kadus.nama} role={struktur.kadus.jabatan} photo={struktur.kadus.foto} />
+            </div>
+          )}
+          {rw.length > 0 && (
+            <>
+              {struktur.kadus.nama && <span className="h-8 w-0.5 bg-line-brand" aria-hidden />}
+              <div className="flex w-full flex-wrap justify-center gap-4 md:gap-6">
+                {rw.map((p, i) => (
+                  <div key={i} className="w-full max-w-[232px] basis-[calc(50%-0.5rem)] md:basis-auto">
+                    <PersonCard name={p.nama} role={p.jabatan} photo={p.foto} />
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
           {rt.length > 0 && (
             <>
-              {(struktur.kadus.nama || struktur.rw.nama) && <span className="h-8 w-0.5 bg-line-brand" aria-hidden />}
+              {(struktur.kadus.nama || rw.length > 0) && <span className="h-8 w-0.5 bg-line-brand" aria-hidden />}
               <div
                 className="relative grid w-full grid-cols-2 gap-4 md:gap-6 lg:grid-cols-[repeat(var(--n),minmax(0,1fr))]"
                 style={{ '--n': Math.min(rt.length, 6) } as React.CSSProperties}

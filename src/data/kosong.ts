@@ -32,17 +32,15 @@ export const kosongProfil: Profil = {
   periode: '',
   struktur: {
     kadus: tanpaNama(seedProfil.struktur.kadus),
-    rw: tanpaNama(seedProfil.struktur.rw),
+    rw: seedProfil.struktur.rw.map(tanpaNama),
     rt: seedProfil.struktur.rt.map(tanpaNama),
   },
   pengurusBeranda: seedProfil.pengurusBeranda.map(tanpaNama),
   lembaga: [],
 }
 
-export const kosongPotensi: PotensiDoc = {
-  unggulan: { kategori: '', judul: '', aksen: '', deskripsi: '', fakta: [], fotoLabel: 'Foto potensi', foto: '', kartuJudul: '', kartuDeskripsi: '' },
-  daftar: [],
-}
+/** Potensi diisi dari sumber publik tentang Susukan 1 (batik & situs sejarah), bukan contoh. */
+export const kosongPotensi: PotensiDoc = seedPotensi
 
 export const kosongKegiatan: Kegiatan = {
   galeriBeranda: seedKegiatan.galeriBeranda.map(() => ({ label: '', foto: '' })),
@@ -50,7 +48,8 @@ export const kosongKegiatan: Kegiatan = {
   agenda: [],
 }
 
-export const kosongPeta: Peta = { embedUrl: '', titik: [] }
+/** Daftar tempat di peta adalah data asli dari papan peta, bukan contoh. */
+export const kosongPeta: Peta = seedPeta
 
 export const kosongPenduduk: DataPenduduk = {
   tahun: new Date().getFullYear(),

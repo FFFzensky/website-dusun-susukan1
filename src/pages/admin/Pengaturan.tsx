@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RotateCcw, Trash2 } from 'lucide-react'
+import { MapPinned, RotateCcw, Trash2 } from 'lucide-react'
 import { AdminPage } from '../../components/admin/AdminLayout'
 import { EditorCard, ListEditor, SaveBar, useDraft } from '../../components/admin/Editor'
 import { Dropzone, FotoKecil } from '../../components/admin/Dropzone'
@@ -10,7 +10,7 @@ import { Tabs } from '../../components/ui/Tabs'
 import { seedBerita, seedProduk } from '../../data/content'
 import { useKegiatan, usePenduduk, usePeta, usePotensi, useProduk, useProfil, useSemuaBerita, useSitus } from '../../data/hooks'
 import { buangContoh, dokumenContoh } from '../../data/kosong'
-import { kategoriPeta } from '../../data/konten'
+import { kategoriPeta, titikPapan } from '../../data/konten'
 import { firebaseAktif } from '../../lib/firebase'
 import { sama } from '../../lib/sama'
 import { resetStored } from '../../lib/store'
@@ -154,7 +154,7 @@ function PetaEditor() {
         desc={
           <>
             Buat peta di Google My Maps, tandai tempat-tempat penting, lalu pilih <b>Bagikan → Sematkan di situs saya</b>. Tempel
-            kode atau link-nya di sini. Selama kosong, website menampilkan pratinjau peta dengan label tempat.
+            kode atau link-nya di sini. Selama kosong, website menampilkan citra satelit Susukan 1 dengan penanda tempat.
           </>
         }
       >
@@ -168,36 +168,54 @@ function PetaEditor() {
         />
       </EditorCard>
 
-      <EditorCard title="Tempat penting" desc="Daftar di halaman Peta (bisa dicari & difilter per kategori).">
+      <EditorCard
+        title="Tempat penting"
+        desc="Daftar & penanda di halaman Peta (bisa dicari & difilter per kategori). Penanda hijau untuk fasilitas, oranye untuk tokoh masyarakat."
+      >
+        <div className="flex flex-col gap-3 rounded-lg border border-line bg-subtle p-4 sm:flex-row sm:items-center">
+          <p className="flex-1 text-body-sm text-fg-secondary">
+            Isi otomatis dengan 10 fasilitas (1–10) dan 8 tokoh masyarakat (A–H) dari Papan Peta Informasi Susukan 1, lengkap dengan link Google
+            Maps dan posisi penanda. Daftar yang ada sekarang akan diganti; belum tersimpan sebelum menekan Simpan.
+          </p>
+          <Button variant="secondary" icon={<MapPinned />} onClick={() => ubah((d) => (d.titik = structuredClone(titikPapan)))}>
+            Isi dari papan peta
+          </Button>
+        </div>
         <ListEditor
           items={draft.titik}
           onChange={(v) => ubah((d) => (d.titik = v))}
-          blank={() => ({ nama: '', label: '', kategori: 'Fasilitas umum', rt: 'RT 01', x: 45, y: 45, gmaps: '' })}
+          blank={() => ({ kode: '', nama: '', kategori: 'Fasilitas umum', keterangan: '', x: 50, y: 50, gmaps: '' })}
           addLabel="Tambah tempat"
           render={(t, set) => (
             <div className="flex flex-col gap-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <TextField label="Nama tempat" value={t.nama} onChange={(e) => set({ nama: e.target.value, label: t.label || e.target.value })} />
-                <TextField label="Label pendek di peta" value={t.label} onChange={(e) => set({ label: e.target.value })} />
+              <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
+                <TextField label="Kode penanda" value={t.kode ?? ''} onChange={(e) => set({ kode: e.target.value.slice(0, 3) })} helper="mis. 1 atau A" />
+                <TextField label="Nama tempat / tokoh" value={t.nama} onChange={(e) => set({ nama: e.target.value })} />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <SelectField label="Kategori" options={kategoriPeta} value={t.kategori} onChange={(e) => set({ kategori: e.target.value })} />
-                <TextField label="RT" value={t.rt} onChange={(e) => set({ rt: e.target.value })} />
+                <TextField label="Keterangan (opsional)" value={t.keterangan ?? ''} onChange={(e) => set({ keterangan: e.target.value })} placeholder="mis. Kepala RT 1" />
               </div>
               <TextField label="Link Google Maps (opsional)" type="url" value={t.gmaps} onChange={(e) => set({ gmaps: e.target.value })} placeholder="https://maps.app.goo.gl/…" />
               <div className="grid gap-3 sm:grid-cols-2">
                 <TextField
-                  label="Posisi label: dari kiri (%)"
-                  inputMode="numeric"
+                  label="Posisi penanda: dari kiri (%)"
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={0.1}
                   value={t.x}
-                  onChange={(e) => set({ x: Math.min(90, Number(e.target.value.replace(/\D/g, '')) || 0) })}
-                  helper="Hanya untuk pratinjau peta."
+                  onChange={(e) => set({ x: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })}
+                  helper="Ujung penanda pada gambar peta satelit."
                 />
                 <TextField
-                  label="Posisi label: dari atas (%)"
-                  inputMode="numeric"
+                  label="Posisi penanda: dari atas (%)"
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={0.1}
                   value={t.y}
-                  onChange={(e) => set({ y: Math.min(90, Number(e.target.value.replace(/\D/g, '')) || 0) })}
+                  onChange={(e) => set({ y: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })}
                 />
               </div>
             </div>
@@ -320,7 +338,7 @@ function HapusContoh() {
         ) : (
           <>
             <p className="max-w-[720px] text-body text-fg-secondary">
-              Masih ada data contoh yang tampil di website: {nBerita} berita, {nProduk} produk
+              Masih ada data contoh yang tampil di website: {nBerita} berita, {nProduk} UMKM
               {halaman.length > 0 && <>, dan sebagian isi {halaman.map((h) => h.nama).join(', ')}</>}. Isian yang sudah Anda ubah tidak
               ikut terhapus.
             </p>
@@ -332,7 +350,7 @@ function HapusContoh() {
       </EditorCard>
       <Modal open={konfirmasi} onClose={() => setKonfirmasi(false)} title="Hapus data contoh?">
         <p className="text-body text-fg-secondary">
-          {nBerita} berita dan {nProduk} produk contoh dihapus, dan isian lain yang masih sama persis dengan contoh dikosongkan. Bagian
+          {nBerita} berita dan {nProduk} UMKM contoh dihapus, dan isian lain yang masih sama persis dengan contoh dikosongkan. Bagian
           yang kosong tidak tampil di website sampai Anda mengisinya. Tidak bisa dibatalkan.
         </p>
         <div className="mt-6 flex justify-end gap-3">

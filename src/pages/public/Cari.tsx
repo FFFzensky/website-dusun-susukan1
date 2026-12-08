@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { PageHero } from '../../components/layout/PageHero'
 import { Section } from '../../components/layout/Section'
 import { SearchInput } from '../../components/ui/Form'
-import { NewsCard, ProductCard } from '../../components/ui/Cards'
+import { NewsCard, UmkmCard } from '../../components/ui/Cards'
 import { Badge } from '../../components/ui/Badge'
 import { useBerita, usePeta, useProduk } from '../../data/hooks'
 import { formatTanggal } from '../../lib/format'
@@ -20,14 +20,14 @@ export default function Cari() {
     ? berita.filter((b) => b.status === 'Terbit' && `${b.judul} ${b.ringkasan} ${b.kategori}`.toLowerCase().includes(s))
     : []
   const hitProduk = s
-    ? produk.filter((p) => p.aktif && `${p.nama} ${p.kategori} ${p.pemilik}`.toLowerCase().includes(s))
+    ? produk.filter((p) => p.aktif && p.nama.toLowerCase().includes(s))
     : []
-  const hitTempat = s ? peta.titik.filter((t) => `${t.nama} ${t.kategori}`.toLowerCase().includes(s)) : []
+  const hitTempat = s ? peta.titik.filter((t) => `${t.nama} ${t.kategori} ${t.keterangan ?? ''}`.toLowerCase().includes(s)) : []
   const total = hitBerita.length + hitProduk.length + hitTempat.length
 
   return (
     <>
-      <PageHero eyebrow="Pencarian" title="Hasil" accent="pencarian" description="Cari berita, produk UMKM, atau tempat di dusun.">
+      <PageHero eyebrow="Pencarian" title="Hasil" accent="pencarian" description="Cari berita, UMKM, atau tempat di dusun.">
         <SearchInput
           className="w-full max-w-[620px]"
           placeholder="Cari berita, produk UMKM, atau tempat…"
@@ -57,10 +57,10 @@ export default function Cari() {
             )}
             {hitProduk.length > 0 && (
               <div>
-                <h2 className="mb-6 text-h2 text-fg">Produk UMKM ({hitProduk.length})</h2>
+                <h2 className="mb-6 text-h2 text-fg">UMKM ({hitProduk.length})</h2>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                   {hitProduk.map((p) => (
-                    <ProductCard key={p.id} name={p.nama} category={p.kategori} owner={p.pemilik} rt={p.rt} price={p.harga} priceFrom={p.hargaMulai} whatsapp={p.whatsapp} photo={p.foto} />
+                    <UmkmCard key={p.id} name={p.nama} gmaps={p.gmaps} photo={p.foto} />
                   ))}
                 </div>
               </div>

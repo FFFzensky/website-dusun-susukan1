@@ -5,12 +5,10 @@ import { Section } from '../../components/layout/Section'
 import { SectionHeader } from '../../components/ui/SectionHeader'
 import { Badge } from '../../components/ui/Badge'
 import { Button, ButtonLink } from '../../components/ui/Button'
-import { PotensiCard, ProductCard, glassCard } from '../../components/ui/Cards'
+import { PotensiCard, UmkmCard, glassCard } from '../../components/ui/Cards'
 import { Photo } from '../../components/ui/PhotoPlaceholder'
-import { Tabs } from '../../components/ui/Tabs'
-import { SearchInput, TextArea, TextField } from '../../components/ui/Form'
+import { SearchInput, TextField } from '../../components/ui/Form'
 import { Modal, Toast } from '../../components/ui/Modal'
-import { kategoriProduk } from '../../data/content'
 import { usePotensi, useProduk, useSitus } from '../../data/hooks'
 import { tambahItem } from '../../lib/store'
 import { cn } from '../../lib/cn'
@@ -28,7 +26,7 @@ export default function Potensi() {
         eyebrow="Potensi & UMKM"
         title="Potensi &"
         accent="UMKM"
-        description="Kekayaan alam Susukan 1 dan produk buatan tangan warganya — dipesan langsung dari pembuatnya."
+        description="Kekayaan alam Susukan 1 dan toko serta usaha warganya."
       />
 
       {(adaUnggulan || pot.daftar.length > 0) && (
@@ -73,67 +71,47 @@ export default function Potensi() {
 
 function Katalog() {
   const [produk] = useProduk()
-  const [kat, setKat] = useState<string>('Semua')
   const [q, setQ] = useState('')
   const [limit, setLimit] = useState(PAGE)
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
-    return produk.filter(
-      (p) =>
-        p.aktif &&
-        (kat === 'Semua' || p.kategori === kat) &&
-        (!s || `${p.nama} ${p.pemilik} ${p.kategori}`.toLowerCase().includes(s)),
-    )
-  }, [produk, kat, q])
+    return produk.filter((p) => p.aktif && p.nama && (!s || p.nama.toLowerCase().includes(s)))
+  }, [produk, q])
 
   return (
     <Section tone="subtle" id="katalog">
-      <SectionHeader
-        eyebrow="Beli dari dusun"
-        title="Katalog"
-        accent="UMKM"
-        description="Pesan langsung ke pembuatnya lewat WhatsApp — tanpa perantara."
-      />
-      <div className="mt-8 mb-8 flex flex-col gap-4 md:mt-12 md:flex-row md:items-center md:justify-between">
-        <Tabs
-          label="Kategori produk"
-          items={['Semua', ...kategoriProduk]}
-          value={kat}
-          onChange={(v) => {
-            setKat(v)
-            setLimit(PAGE)
-          }}
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <SectionHeader
+          eyebrow="Usaha warga"
+          title="Daftar"
+          accent="UMKM"
+          description="Toko dan usaha warga dusun. Klik Maps untuk melihat lokasinya."
         />
         <SearchInput
-          placeholder="Cari produk…"
-          aria-label="Cari produk"
+          placeholder="Cari toko / UMKM…"
+          aria-label="Cari toko atau UMKM"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
-          className="md:w-[228px]"
+          onChange={(e) => {
+            setQ(e.target.value)
+            setLimit(PAGE)
+          }}
+          className="md:w-[260px]"
         />
       </div>
-      {list.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-10 text-center text-body text-fg-secondary">
-          {produk.some((p) => p.aktif) ? 'Belum ada produk yang cocok.' : 'Belum ada produk.'}
-        </p>
-      ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {list.slice(0, limit).map((p) => (
-            <ProductCard
-              key={p.id}
-              name={p.nama}
-              category={p.kategori}
-              owner={p.pemilik}
-              rt={p.rt}
-              price={p.harga}
-              priceFrom={p.hargaMulai}
-              whatsapp={p.whatsapp}
-              photo={p.foto}
-            />
-          ))}
-        </div>
-      )}
+      <div className="mt-8 md:mt-12">
+        {list.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-line p-10 text-center text-body text-fg-secondary">
+            {produk.some((p) => p.aktif) ? 'Tidak ada UMKM yang cocok.' : 'Belum ada UMKM.'}
+          </p>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {list.slice(0, limit).map((p) => (
+              <UmkmCard key={p.id} name={p.nama} gmaps={p.gmaps} photo={p.foto} />
+            ))}
+          </div>
+        )}
+      </div>
       {list.length > limit && (
         <div className="mt-10 flex justify-center">
           <Button variant="secondary" icon={<ArrowRight />} onClick={() => setLimit((l) => l + PAGE)}>
@@ -158,10 +136,7 @@ function DaftarkanUsaha() {
     try {
       await tambahItem('pendaftaran', {
         namaUsaha: String(f.get('namaUsaha') ?? '').slice(0, 120),
-        pemilik: String(f.get('pemilik') ?? '').slice(0, 80),
-        rt: String(f.get('rt') ?? '').slice(0, 20),
-        whatsapp: String(f.get('whatsapp') ?? '').slice(0, 30),
-        produk: String(f.get('produk') ?? '').slice(0, 1000),
+        gmaps: String(f.get('gmaps') ?? '').trim().slice(0, 500),
         tanggal: hariIni(),
       })
       setOpen(false)
@@ -184,7 +159,7 @@ function DaftarkanUsaha() {
             </span>
           </h2>
           <p className="text-body md:text-body-lg text-fg-secondary">
-            Gratis untuk warga {site.namaDusun}. Kirim foto produk, harga, dan nomor WhatsApp ke admin dusun.
+            Gratis untuk warga {site.namaDusun}. Kirim nama toko / usaha dan lokasinya di Google Maps ke admin dusun.
           </p>
         </div>
         <Button icon={<Plus />} onClick={() => setOpen(true)} className="self-start lg:self-auto">
@@ -194,19 +169,16 @@ function DaftarkanUsaha() {
 
       <Modal open={open} onClose={() => setOpen(false)} title="Daftarkan usaha">
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <TextField label="Nama usaha / produk" name="namaUsaha" required placeholder="mis. Keripik Singkong Bu Sri" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Nama pemilik" name="pemilik" required placeholder="Nama lengkap" />
-            <TextField label="RT" name="rt" required placeholder="mis. RT 02" />
-          </div>
-          <TextField label="Nomor WhatsApp" name="whatsapp" required inputMode="tel" placeholder="08xx-xxxx-xxxx" />
-          <TextArea
-            label="Produk & harga"
-            name="produk"
+          <TextField label="Nama toko / UMKM" name="namaUsaha" required maxLength={120} placeholder="mis. Warung Bu Sri" />
+          <TextField
+            label="Link lokasi Google Maps"
+            name="gmaps"
+            type="url"
             required
-            placeholder="Ceritakan produk Anda dan kisaran harganya…"
-            helper="Foto produk bisa dikirim langsung lewat WhatsApp ke admin."
+            placeholder="https://maps.app.goo.gl/…"
+            helper="Buka Google Maps, tekan lama lokasi toko → Bagikan → Salin link."
           />
+          <p className="text-body-sm text-fg-secondary">Foto toko / produk bisa dikirim lewat WhatsApp ke admin dusun.</p>
           <Button type="submit" className="self-start" disabled={kirim}>
             {kirim ? 'Mengirim…' : 'Kirim pendaftaran'}
           </Button>

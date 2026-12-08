@@ -32,7 +32,7 @@ type Item = { to: string; label: string; icon: LucideIcon; end?: boolean }
 export const menuAdmin: Item[] = [
   { to: '/admin', label: 'Dasbor', icon: LayoutDashboard, end: true },
   { to: '/admin/berita', label: 'Berita', icon: Newspaper },
-  { to: '/admin/umkm', label: 'Produk UMKM', icon: ShoppingBag },
+  { to: '/admin/umkm', label: 'UMKM', icon: ShoppingBag },
   { to: '/admin/profil', label: 'Profil Dusun', icon: BookOpen },
   { to: '/admin/potensi', label: 'Potensi', icon: Sprout },
   { to: '/admin/penduduk', label: 'Data Penduduk', icon: Users },

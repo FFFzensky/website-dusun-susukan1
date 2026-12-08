@@ -93,7 +93,7 @@ export default function Dasbor() {
           </div>
           <div className="flex gap-3">
             <ButtonLink to="/admin/umkm?baru=1" variant="secondary" size="sm" icon={<Plus />}>
-              Tambah produk
+              Tambah UMKM
             </ButtonLink>
             <ButtonLink to="/admin/berita/tulis" size="sm" icon={<Plus />}>
               Tulis berita
@@ -104,7 +104,7 @@ export default function Dasbor() {
         <div className="grid grid-cols-2 gap-4 md:gap-6 xl:grid-cols-4">
           <StatCard icon={<Eye />} value={formatNumber(bulanIni)} label="Kunjungan bulan ini" trend={`${formatNumber(bulanLalu)} bulan lalu`} />
           <StatCard icon={<Newspaper />} value={formatNumber(terbit)} label="Berita terbit" trend={`${berita.length - terbit} draf`} />
-          <StatCard icon={<ShoppingBag />} value={formatNumber(produk.length)} label="Produk UMKM" trend={`${produk.filter((p) => p.aktif).length} tampil`} />
+          <StatCard icon={<ShoppingBag />} value={formatNumber(produk.length)} label="UMKM" trend={`${produk.filter((p) => p.aktif).length} tampil`} />
           <StatCard icon={<MessageCircle />} value={formatNumber(saran.length)} label="Pesan masuk" trend={`${unread} belum dibaca`} />
         </div>
 

@@ -94,7 +94,7 @@ export type Profil = {
     fotoPeta: string
   }
   periode: string
-  struktur: { kadus: Orang; rw: Orang; rt: Orang[] }
+  struktur: { kadus: Orang; rw: Orang[]; rt: Orang[] }
   /** Kartu "Mereka yang melayani" di Beranda. */
   pengurusBeranda: Orang[]
   lembaga: Lembaga[]
@@ -137,7 +137,7 @@ export const seedProfil: Profil = {
   periode: '[tahun]',
   struktur: {
     kadus: { nama: '[Nama Kadus]', jabatan: 'Kepala Dusun', foto: '' },
-    rw: { nama: '[Nama Ketua]', jabatan: 'Ketua RW', foto: '' },
+    rw: [{ nama: '[Nama Ketua]', jabatan: 'Ketua RW', foto: '' }],
     rt: [
       { nama: '[Nama Ketua]', jabatan: 'Ketua RT 01', foto: '' },
       { nama: '[Nama Ketua]', jabatan: 'Ketua RT 02', foto: '' },
@@ -180,29 +180,51 @@ export type PotensiDoc = {
   daftar: ItemPotensi[]
 }
 
-export const seedPotensi: PotensiDoc = {
+/**
+ * Potensi Susukan 1 dari sumber publik: Radar Jogja (2019), Kompas (2010),
+ * SID Kalurahan Margokaton (data kebudayaan), dan Profil Budaya Margokaton.
+ * Unggulan: Makam & haul Simbah Susuk. Batik ditulis sebagai warisan budaya (perajinnya sudah tidak aktif).
+ */
+export const potensiSusukan: PotensiDoc = {
   unggulan: {
-    kategori: 'Pertanian',
-    judul: 'Sawah',
-    aksen: 'irigasi',
+    kategori: 'Tempat sejarah',
+    judul: 'Makam & haul',
+    aksen: 'Simbah Susuk',
     deskripsi:
-      'Sebagian besar warga Susukan 1 adalah petani padi. Saluran irigasi yang mengalir sepanjang tahun memungkinkan panen dua kali setahun.',
+      'Kyai Susuk dikenal sebagai perintis Padukuhan Susukan I dan II. Makamnya masih dirawat warga hingga kini, dan warga menggelar haul Kyai & Nyai Susuk untuk mengenang jasa beliau.',
     fakta: [
-      { nilai: '±40 ha', label: 'Luas sawah' },
-      { nilai: '2×', label: 'Panen per tahun' },
-      { nilai: '3', label: 'Kelompok tani' },
+      { nilai: 'I & II', label: 'Susukan yang dirintis' },
+      { nilai: '6', label: 'Nomor di papan peta' },
     ],
-    fotoLabel: 'Foto hamparan sawah',
+    fotoLabel: 'Foto makam Simbah Susuk',
     foto: '',
-    kartuJudul: 'Pertanian padi',
-    kartuDeskripsi: 'Hamparan sawah irigasi dengan panen dua kali setahun.',
+    kartuJudul: 'Makam & haul Simbah Susuk',
+    kartuDeskripsi: 'Makam perintis Susukan yang masih dirawat warga, dengan tradisi haul.',
   },
   daftar: [
-    { judul: 'Peternakan kambing', deskripsi: 'Kelompok ternak warga dengan pakan dari kebun sendiri.', fotoLabel: 'Foto peternakan kambing', foto: '' },
-    { judul: 'Kerajinan anyaman', deskripsi: 'Anyaman bambu buatan ibu-ibu PKK untuk rumah tangga.', fotoLabel: 'Foto kerajinan anyaman', foto: '' },
-    { judul: 'Kebun aren', deskripsi: 'Pohon aren yang diolah menjadi gula cetak khas Susukan.', fotoLabel: 'Foto kebun aren', foto: '' },
+    {
+      judul: 'Batik khas Susukan',
+      deskripsi:
+        'Warisan budaya: Susukan pernah menjadi sentra batik dengan masa jaya sekitar 1980. Motif khasnya Celeng Kewengen, Gedog, dan Rujak Sendeng.',
+      fotoLabel: 'Foto batik khas Susukan',
+      foto: '',
+    },
+    {
+      judul: 'Yoni Pesanggrahan Handoko',
+      deskripsi: 'Yoni dan batu candi yang belum selesai dipahat, peninggalan masa klasik di Susukan I.',
+      fotoLabel: 'Foto yoni Pesanggrahan Handoko',
+      foto: '',
+    },
+    {
+      judul: 'Talang air peninggalan Belanda',
+      deskripsi: 'Talang irigasi dari masa kolonial Belanda, bagian dari sejarah pengairan sawah di Susukan I.',
+      fotoLabel: 'Foto talang air',
+      foto: '',
+    },
   ],
 }
+
+export const seedPotensi: PotensiDoc = potensiSusukan
 
 /* ------------------------------ Kegiatan --------------------------- */
 
@@ -235,15 +257,23 @@ export const seedKegiatan: Kegiatan = {
 
 /* ------------------------------ Peta ------------------------------- */
 
-export const kategoriPeta = ['Ibadah', 'Pendidikan', 'Kesehatan', 'UMKM', 'Pengurus', 'Fasilitas umum'] as const
+/** Kategori titik di peta. UMKM tidak di sini: diambil otomatis dari data UMKM (admin → UMKM). */
+export const kategoriPeta = ['Tempat ibadah', 'Sekolah', 'Tempat sejarah', 'Fasilitas umum', 'Tokoh masyarakat', 'Kesehatan'] as const
+
+/** Kategori yang penandanya oranye (huruf A–H di papan peta); selainnya hijau. */
+export const kategoriTokoh = 'Tokoh masyarakat'
+
+/** Gambar peta satelit (dari Papan Peta Informasi Susukan 1) untuk peta pratinjau. */
+export const gambarPeta = '/images/peta-susukan1.webp'
 
 export type Titik = {
+  /** Kode penanda seperti di papan peta: angka untuk fasilitas, huruf untuk tokoh masyarakat */
+  kode?: string
   nama: string
-  /** Label pendek di peta pratinjau */
-  label: string
   kategori: string
-  rt: string
-  /** Posisi label (persen) pada peta pratinjau, dipakai selama Google My Maps belum dipasang */
+  /** Jabatan / keterangan singkat, mis. "Kepala RT 1" */
+  keterangan?: string
+  /** Posisi ujung penanda (persen dari kiri & atas) pada gambar peta pratinjau */
   x: number
   y: number
   /** Link Google Maps tempat ini (opsional) */
@@ -256,14 +286,45 @@ export type Peta = {
   titik: Titik[]
 }
 
+/** Isi Papan Peta Informasi Susukan 1 (KKNM UNY 2026). Link diambil dari QR code di papan. */
+export const titikPapan: Titik[] = [
+  { kode: '1', nama: 'Masjid Darul Falah', kategori: 'Tempat ibadah', x: 54.8, y: 61.1, gmaps: 'https://maps.app.goo.gl/VaVzgqB4GhdJSbVD6' },
+  { kode: '2', nama: 'Mushola Al Iman', kategori: 'Tempat ibadah', x: 68.4, y: 33.2, gmaps: 'https://goo.gl/maps/sdjxZfseNKRyebjS7' },
+  { kode: '3', nama: 'Mushola Al Miftah', kategori: 'Tempat ibadah', x: 39.2, y: 52.9, gmaps: 'https://goo.gl/maps/Zzwi7xhSCGhTVCEL7' },
+  { kode: '4', nama: 'TK ABA Margokaton 1', kategori: 'Sekolah', x: 57.0, y: 59.2, gmaps: 'https://maps.app.goo.gl/6BvKcXeQ2PxmpH2q7' },
+  { kode: '5', nama: 'KB Aisyiyah Darul Falah', kategori: 'Sekolah', x: 57.7, y: 63.0, gmaps: 'https://maps.app.goo.gl/wYm4SuTCcZ6Nm6PM8' },
+  { kode: '6', nama: 'Makam Simbah Susuk', kategori: 'Tempat sejarah', x: 53.1, y: 28.9, gmaps: 'https://goo.gl/maps/4a4JhACfwwKFDzKs7' },
+  { kode: '7', nama: 'Yoni Pesanggrahan Handoko', kategori: 'Tempat sejarah', x: 48.9, y: 11.3, gmaps: 'https://maps.app.goo.gl/Kk924dtVhjZDikaKA' },
+  { kode: '8', nama: 'Tugu Ngejaman', kategori: 'Fasilitas umum', x: 46.7, y: 52.2, gmaps: 'https://goo.gl/maps/ve6HLhKZHVcyfyab8' },
+  { kode: '9', nama: 'Lapangan Voli Susukan 1', kategori: 'Fasilitas umum', x: 55.4, y: 52.0, gmaps: 'https://maps.app.goo.gl/1qAKYcKWCW6z7g939' },
+  { kode: '10', nama: 'Makam Ngestisono', kategori: 'Fasilitas umum', x: 58.8, y: 28.4, gmaps: 'https://maps.app.goo.gl/JafYXEqPmDpZtZG6A' },
+  { kode: 'A', nama: 'Bpk Saptono', kategori: 'Tokoh masyarakat', keterangan: 'Kepala Dukuh Susukan 1', x: 33.5, y: 59.6, gmaps: 'https://maps.app.goo.gl/zyxUzEsHGkyYeFLfA' },
+  { kode: 'B', nama: 'Bpk Tarwadi', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 1', x: 60.7, y: 21.8, gmaps: 'https://goo.gl/maps/PU6RKwdEcEf8tPMr8' },
+  { kode: 'C', nama: 'Bpk Kahana', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 2', x: 55.0, y: 45.6, gmaps: 'https://goo.gl/maps/gq35Wkv73ckUpGN58' },
+  { kode: 'D', nama: 'Bpk Drs. Yunanta', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 3', x: 35.0, y: 55.8, gmaps: 'https://goo.gl/maps/EU5Gk9u58tDgRcjT6' },
+  { kode: 'E', nama: 'Bpk Heri Paryanto', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 4', x: 29.5, y: 49.4, gmaps: 'https://goo.gl/maps/UBmpsuhwxFowAyaHA' },
+  { kode: 'F', nama: 'Bpk Witono', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 5', x: 16.7, y: 46.5, gmaps: 'https://goo.gl/maps/Qx7z561ssteszUV8A' },
+  { kode: 'G', nama: 'Bpk Suparyanto', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RW 1', x: 67.1, y: 47.1, gmaps: 'https://goo.gl/maps/qg4e8gdE7FN2shb46' },
+  { kode: 'H', nama: 'Bpk Bairuni', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RW 2', x: 46.9, y: 55.6, gmaps: 'https://goo.gl/maps/CJs3guiXPsNvn4Kb8' },
+]
+
+/** Struktur pengurus menurut papan peta (foto diisi lewat admin). */
+export const strukturPapan: { kadus: Orang; rw: Orang[]; rt: Orang[] } = {
+  kadus: { nama: 'Saptono', jabatan: 'Kepala Dukuh', foto: '' },
+  rw: [
+    { nama: 'Suparyanto', jabatan: 'Kepala RW 1', foto: '' },
+    { nama: 'Bairuni', jabatan: 'Kepala RW 2', foto: '' },
+  ],
+  rt: [
+    { nama: 'Tarwadi', jabatan: 'Kepala RT 1', foto: '' },
+    { nama: 'Kahana', jabatan: 'Kepala RT 2', foto: '' },
+    { nama: 'Drs. Yunanta', jabatan: 'Kepala RT 3', foto: '' },
+    { nama: 'Heri Paryanto', jabatan: 'Kepala RT 4', foto: '' },
+    { nama: 'Witono', jabatan: 'Kepala RT 5', foto: '' },
+  ],
+}
+
 export const seedPeta: Peta = {
   embedUrl: '',
-  titik: [
-    { nama: 'Masjid Al-Ikhlas', label: 'Masjid Al-Ikhlas', kategori: 'Ibadah', rt: 'RT 01', x: 18, y: 30, gmaps: '' },
-    { nama: 'Posyandu Melati', label: 'Posyandu', kategori: 'Kesehatan', rt: 'RT 02', x: 53, y: 22, gmaps: '' },
-    { nama: 'SD Negeri [Nama]', label: 'SD Negeri', kategori: 'Pendidikan', rt: 'RT 03', x: 30, y: 62, gmaps: '' },
-    { nama: 'Rumah Kepala Dusun', label: 'Rumah Kadus', kategori: 'Pengurus', rt: 'RT 01', x: 63, y: 56, gmaps: '' },
-    { nama: 'Warung Keripik Bu Sri', label: 'Warung UMKM', kategori: 'UMKM', rt: 'RT 02', x: 70, y: 34, gmaps: '' },
-    { nama: 'Balai Dusun', label: 'Balai Dusun', kategori: 'Fasilitas umum', rt: 'RT 02', x: 42, y: 44, gmaps: '' },
-  ],
+  titik: titikPapan,
 }
