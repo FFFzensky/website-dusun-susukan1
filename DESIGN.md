@@ -1,37 +1,37 @@
 # Arah desain: Website Dusun Susukan 1
 
-Dibaca sebagai: website informasi publik dusun untuk warga dan pengunjung, dengan bahasa visual "papan desa" yang cerah dan segar.
+Tata letak dan bentuk mengikuti desain awal dari Figma (tombol pil, kartu bersudut besar, label kecil berkapital).
+Warnanya memakai palet hijau padi yang lebih cerah dan segar.
 
-Dial: ENERGY 2 / RHYTHM 2 / MOTION 1
+## Warna
 
-## Identitas
-
-- **Sumber:** Papan Peta Informasi Susukan 1 (citra satelit, garis batas merah putus-putus, penanda tetes berkode hijau dan oranye) dan lanskap sawah Seyegan.
-- **Motif:** garis putus-putus seperti garis batas dusun di papan peta. Dipakai sebagai garis bawah kata kunci di judul dan pembatas bagian. Tidak dipakai di tempat lain.
-- **Suasana:** cerah, segar, ramah, mudah dibaca warga dari HP di luar ruangan.
-
-## Warna (maksimal 2 inti + 1 aksen)
-
-| Peran | Terang | Gelap | Alasan |
+| Peran | Terang | Gelap | Pemakaian |
 |---|---|---|---|
-| Inti: hijau padi | `#1d7a3e` | `#5fcf86` | Warna sawah muda; tombol, tautan, ikon. Kontras putih 5,4:1. |
-| Inti: hijau daun tua | `#0f3b22` | `#0b2416` | Latar hero dan footer, seperti daun di bayang pohon. |
-| Aksen: kuning padi | `#f5c518` | `#f5c518` | Hanya di momen kunci: tombol utama di hero, motif garis putus-putus, penanda menu aktif. |
-| Netral | kertas `#fbfaf3`, permukaan `#ffffff`, teks `#15241b` / `#4f5f54` | `#0e1711`, `#16251b`, `#eaf2ea` / `#a3b5a8` | Kertas hangat, bukan putih steril. |
+| Hijau padi | `#1d7a3e` | `#5fcf86` | Tombol, tautan, ikon. Kontras dengan teks putih 5,4:1. |
+| Hijau daun tua | `#0f3b22` | `#0b2416` | Latar hero dan footer. |
+| Kuning padi | `#f5c518` | `#f5c518` | Aksen kecil saja (variabel `--color-bg-sun`). |
+| Netral | kertas `#fbfaf3`, permukaan `#ffffff`, teks `#15241b` / `#4f5f54` | `#0e1711`, `#16251b`, `#eaf2ea` / `#a3b5a8` | Latar dan teks. |
 
-Warna penanda peta (hijau, oranye, biru) adalah data dari papan peta, bukan bagian palet antarmuka.
+Warna penanda peta (hijau, oranye, biru) berasal dari papan peta, jadi bukan bagian dari palet antarmuka.
 
 ## Tipografi
 
-Plus Jakarta Sans untuk semua teks: huruf rancangan Indonesia (dibuat untuk identitas kota Jakarta), jelas di ukuran kecil, dan memberi rasa lokal.
-Label kecil memakai huruf biasa (bukan kapital berjarak lebar).
+- Inter untuk teks.
+- Plus Jakarta Sans untuk judul.
 
 ## Bentuk
 
-- Radius: 10px tombol dan isian, 14px kartu, 20px panel besar. Bentuk pil hanya untuk foto bulat orang.
-- Bayangan hanya untuk elemen yang benar-benar melayang (modal, menu, label peta). Kartu datar dengan garis tepi.
-- Tanpa efek kaca, glow, gradasi, atau latar pola.
+- Radius: 12px, 20px, dan 28px.
+- Tombol dan chip berbentuk pil.
+- Kartu memakai bayangan halus.
 
-## Gerak
+## Responsif
 
-Hanya transisi hover/fokus. Tidak ada animasi masuk atau berulang. Menghormati `prefers-reduced-motion`.
+Sudah dicek tanpa geser ke samping di lebar 360, 768, 1024, dan 1366px.
+
+- **Header:** di HP, saklar mode berupa satu tombol bulat agar nama dusun tidak terpotong.
+- **Pintasan di Beranda:**
+  - HP: 2×2.
+  - Tablet dan laptop kecil: 4 sebaris.
+  - Layar lebar (≥1280px): bar mengambang.
+- **Peta:** di HP peta tampil di atas, daftar tempat di bawahnya dan bisa di-scroll.

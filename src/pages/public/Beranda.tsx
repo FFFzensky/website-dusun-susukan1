@@ -106,8 +106,8 @@ const quick = [
 function QuickLinks() {
   return (
     <section className="relative bg-page">
-      {/* Versi HP: 4 kartu 2×2 */}
-      <div className="container-page grid grid-cols-2 gap-3 pt-6 lg:hidden">
+      {/* HP: 4 kartu 2×2, tablet & laptop kecil: 4 kartu sebaris */}
+      <div className="container-page grid grid-cols-2 gap-3 pt-6 md:grid-cols-4 xl:hidden">
         {quick.map((item) => (
           <Link
             key={item.to}
@@ -123,8 +123,8 @@ function QuickLinks() {
       </div>
 
       {/* Versi desktop: bar mengambang */}
-      <div className="absolute inset-x-0 top-0 hidden h-14 bg-brand-strong lg:block" aria-hidden />
-      <div className="container-page relative hidden lg:block">
+      <div className="absolute inset-x-0 top-0 hidden h-14 bg-brand-strong xl:block" aria-hidden />
+      <div className="container-page relative hidden xl:block">
         <div className="flex items-center gap-6 rounded-xl border border-line-glass bg-glass p-6 shadow-raised">
           {quick.map((item, i) => (
             <div key={item.to} className="contents">
@@ -287,7 +287,7 @@ function ProdukSection() {
 function PetaSection() {
   const [peta] = usePeta()
   const adaUmkm = useProduk()[0].some((p) => p.aktif && p.nama)
-  if (!peta.embedUrl && peta.titik.length === 0) return null
+  if (peta.titik.length === 0) return null
   const kategori = [...kategoriPeta.filter((k) => peta.titik.some((t) => t.kategori === k)), ...(adaUmkm ? ['UMKM'] : [])]
   return (
     <Section tone="brand">

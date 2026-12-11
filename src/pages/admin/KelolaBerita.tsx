@@ -134,7 +134,7 @@ export default function KelolaBerita() {
             </span>
             <span className="hidden w-[130px] truncate text-body-sm text-fg lg:block">{b.penulis}</span>
             <span className="text-body-sm text-fg-secondary lg:w-[110px]">
-              {b.status === 'Terbit' ? formatTanggal(b.tanggal) : '—'}
+              {b.status === 'Terbit' ? formatTanggal(b.tanggal) : 'Belum terbit'}
             </span>
             <span className="lg:w-[100px]">
               <Badge tone={b.status === 'Terbit' ? 'lime' : 'neutral'}>{b.status}</Badge>

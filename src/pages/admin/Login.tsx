@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Check, Lock, Moon, Sun } from 'lucide-react'
 import { Logo } from '../../components/layout/Logo'
 import { Button, IconButton } from '../../components/ui/Button'
-import { TextField } from '../../components/ui/Form'
+import { PasswordField, TextField } from '../../components/ui/Form'
 import { kirimResetSandi, login, useAuthReady, useSession } from '../../lib/auth'
 import { firebaseAktif } from '../../lib/firebase'
 import { useTheme } from '../../lib/theme'
@@ -86,10 +86,9 @@ export default function Login() {
           ) : (
             <TextField label="Nama pengguna" name="user" required autoComplete="username" placeholder="admin.susukan1" />
           )}
-          <TextField
+          <PasswordField
             label="Kata sandi"
             name="pass"
-            type="password"
             required
             autoComplete="current-password"
             placeholder="••••••••••"

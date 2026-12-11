@@ -26,7 +26,7 @@ export default function Potensi() {
         eyebrow="Potensi & UMKM"
         title="Potensi &"
         accent="UMKM"
-        description="Kekayaan alam Susukan 1 dan toko serta usaha warganya."
+        description="Warisan budaya, tempat bersejarah, dan usaha warga Susukan 1."
       />
 
       {(adaUnggulan || pot.daftar.length > 0) && (

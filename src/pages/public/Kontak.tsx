@@ -57,7 +57,7 @@ export default function Kontak() {
           {k.whatsapp && (
             <a href={waLink(k.whatsapp)} target="_blank" rel="noreferrer" className="flex">
               <InfoCard icon={<MessageCircle />} title="WhatsApp Kadus" className="flex-1 transition hover:-translate-y-0.5">
-                {k.telepon || k.whatsapp} — dibalas di jam layanan.
+                {k.telepon || k.whatsapp}, dibalas di jam layanan.
               </InfoCard>
             </a>
           )}

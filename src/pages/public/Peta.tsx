@@ -51,13 +51,15 @@ export default function Peta() {
   return (
     <>
       <PageHero
+        eyebrow="Peta dusun"
         title="Peta"
         accent="dusun"
         description={`Temukan tempat ibadah, sekolah, tempat sejarah, fasilitas umum, rumah tokoh masyarakat, dan UMKM di ${site.namaDusun}.`}
       />
       <Section>
         <div className="flex flex-col gap-6 lg:flex-row">
-          <aside className={cn(glassCard, 'flex flex-col gap-4 p-6 lg:w-[400px] lg:shrink-0')}>
+          {/* Di HP peta tampil dulu, daftar di bawahnya */}
+          <aside className={cn(glassCard, 'order-2 flex flex-col gap-4 p-4 sm:p-6 lg:order-none lg:w-[400px] lg:shrink-0')}>
             <h2 className="text-h3 text-fg">Tempat penting</h2>
             <SearchInput
               tone="page"
@@ -74,7 +76,7 @@ export default function Peta() {
                   onClick={() => setKat(k)}
                   aria-pressed={kat === k}
                   className={cn(
-                    'min-h-10 rounded-[8px] border px-3 py-1.5 text-body-sm font-semibold transition',
+                    'rounded-full border px-3 py-1.5 text-body-sm font-medium transition',
                     kat === k ? 'border-line-brand bg-accent-soft text-fg-brand' : 'border-line bg-glass text-fg-secondary hover:bg-subtle hover:text-fg',
                   )}
                 >
@@ -82,7 +84,7 @@ export default function Peta() {
                 </button>
               ))}
             </div>
-            <ul className="flex flex-col gap-1">
+            <ul className="-mr-2 flex max-h-[440px] flex-col gap-1 overflow-y-auto pr-2 lg:max-h-[560px]">
               {places.length + umkmCocok.length === 0 && (
                 <li className="p-3 text-body-sm text-fg-secondary">
                   {peta.titik.length + umkm.length === 0 ? 'Belum ada tempat yang ditandai.' : 'Tidak ada tempat yang cocok.'}
@@ -149,7 +151,7 @@ export default function Peta() {
                     href={p.gmaps}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex size-9 shrink-0 items-center justify-center rounded-md text-icon-secondary hover:bg-subtle hover:text-fg"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full text-icon-secondary hover:bg-subtle hover:text-fg"
                     aria-label={`Buka ${p.nama} di Google Maps`}
                     title="Buka di Google Maps"
                   >
@@ -184,12 +186,12 @@ export default function Peta() {
           </aside>
 
           <MapPreview
-            className="aspect-square w-full flex-1 rounded-xl border border-line-glass lg:aspect-auto lg:h-[720px]"
+            className="order-1 aspect-square w-full flex-1 rounded-xl border border-line-glass sm:aspect-[4/3] lg:order-none lg:aspect-auto lg:h-[720px]"
             places={[...places, ...penandaUmkm]}
             active={active}
             onSelect={setActive}
           >
-            <div className="absolute bottom-4 left-4 hidden flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-line bg-glass px-4 py-2 text-body-sm text-fg shadow-panel md:flex">
+            <div className="absolute bottom-4 left-4 hidden flex-wrap items-center gap-x-4 gap-y-2 rounded-full border border-line bg-glass px-4 py-2 text-body-sm text-fg shadow-panel md:flex">
               <span className="inline-flex items-center gap-1.5">
                 <PinIkon t={{ kategori: 'Fasilitas umum' }} className="h-5 w-[15px]" /> Fasilitas
               </span>

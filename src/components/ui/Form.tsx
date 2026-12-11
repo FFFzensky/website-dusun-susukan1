@@ -45,7 +45,7 @@ export function PasswordField({ label, helper, error, className, ...rest }: Fiel
           aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
           aria-pressed={lihat}
           title={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-          className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-icon-secondary hover:bg-subtle hover:text-fg"
+          className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-icon-secondary hover:bg-subtle hover:text-fg"
         >
           {lihat ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
         </button>
@@ -97,7 +97,7 @@ export function SearchInput({
   return (
     <label
       className={cn(
-        'flex min-h-11 items-center gap-2 rounded-md border border-line px-4 py-2.5 transition focus-within:border-line-brand',
+        'flex items-center gap-2 rounded-full border border-line px-4 py-3 transition focus-within:border-line-brand',
         tone === 'glass' ? 'bg-glass' : 'bg-page',
         className,
       )}

@@ -186,7 +186,7 @@ export default function Dasbor() {
                 <span className="hidden sm:contents">
                   <Photo src={b.foto} rounded="rounded-md" showIcon={false} className="h-10 w-14 shrink-0" />
                 </span>
-                <p className="min-w-0 flex-1 truncate text-body-sm font-medium text-fg">{b.judul}</p>
+                <p className="line-clamp-2 min-w-0 flex-1 text-body-sm font-medium text-fg">{b.judul}</p>
                 <span className="hidden md:contents">
                   <Badge tone="neutral" dot={false}>
                     {b.kategori}

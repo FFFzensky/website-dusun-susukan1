@@ -38,6 +38,21 @@ export const useTheme = () => useContext(ThemeCtx)
 /** Saklar mode terang/gelap di header dan topbar admin. */
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const { theme, setTheme } = useTheme()
+  // Versi ringkas (HP): satu tombol bulat yang menukar mode, agar nama dusun di header tidak terpotong
+  if (compact) {
+    const gelap = theme === 'dark'
+    return (
+      <button
+        type="button"
+        onClick={() => setTheme(gelap ? 'light' : 'dark')}
+        aria-label={gelap ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+        title={gelap ? 'Mode terang' : 'Mode gelap'}
+        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-glass text-fg transition hover:bg-subtle [&_svg]:size-[18px]"
+      >
+        {gelap ? <Sun aria-hidden /> : <Moon aria-hidden />}
+      </button>
+    )
+  }
   const knob = compact ? 'size-[28px] [&_svg]:size-[14px]' : 'size-8 [&_svg]:size-4'
   const item = (t: Theme, Icon: typeof Sun, label: string) => (
     <button

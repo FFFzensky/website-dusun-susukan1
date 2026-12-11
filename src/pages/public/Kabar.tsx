@@ -58,9 +58,9 @@ export default function Kabar() {
             <Photo
               src={sorotan.foto}
               label="Foto kegiatan utama"
-              className="h-[260px] w-full md:h-[440px] lg:w-[720px] lg:shrink-0"
+              className="h-[260px] w-full md:h-[440px] lg:w-[55%] lg:shrink-0 xl:w-[720px]"
             />
-            <div className="flex flex-1 flex-col items-start gap-6 p-4 lg:p-0 lg:pr-12">
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-6 p-4 lg:p-0 lg:pr-8 xl:pr-12">
               <div className="flex flex-wrap items-center gap-3">
                 <Badge>Sorotan</Badge>
                 <span className="text-body-sm text-fg-secondary">
