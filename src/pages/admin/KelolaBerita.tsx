@@ -18,7 +18,7 @@ const PER_PAGE = 6
 type Filter = 'semua' | 'Terbit' | 'Draf'
 
 export const linkIconBtn =
-  'flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-glass text-fg transition hover:bg-subtle [&_svg]:size-[18px]'
+  'flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-glass text-fg transition hover:bg-subtle [&_svg]:size-[18px]'
 
 export default function KelolaBerita() {
   const [berita, setBerita] = useSemuaBerita()
@@ -92,7 +92,7 @@ export default function KelolaBerita() {
               setKat(e.target.value)
               setPage(1)
             }}
-            className="rounded-full border border-line bg-glass px-4 py-2 text-body-sm font-medium text-fg outline-none focus:border-line-brand"
+            className="min-h-11 rounded-md border border-line bg-glass px-4 py-2 text-body-sm font-medium text-fg outline-none focus:border-line-brand"
           >
             {['Semua kategori', ...kategoriBerita].map((k) => (
               <option key={k}>{k}</option>
@@ -134,7 +134,7 @@ export default function KelolaBerita() {
             </span>
             <span className="hidden w-[130px] truncate text-body-sm text-fg lg:block">{b.penulis}</span>
             <span className="text-body-sm text-fg-secondary lg:w-[110px]">
-              {b.status === 'Terbit' ? formatTanggal(b.tanggal) : '—'}
+              {b.status === 'Terbit' ? formatTanggal(b.tanggal) : 'Belum terbit'}
             </span>
             <span className="lg:w-[100px]">
               <Badge tone={b.status === 'Terbit' ? 'lime' : 'neutral'}>{b.status}</Badge>
@@ -174,7 +174,7 @@ export default function KelolaBerita() {
                   onClick={() => setPage(n)}
                   aria-current={n === cur ? 'page' : undefined}
                   className={cn(
-                    'rounded-full border px-4 py-2 text-body-sm font-medium',
+                    'min-h-10 rounded-[8px] border px-4 py-2 text-body-sm font-semibold',
                     n === cur ? 'border-line bg-glass text-fg shadow-panel' : 'border-transparent text-fg-secondary hover:text-fg',
                   )}
                 >

@@ -1,8 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { MapPinned, RotateCcw, Trash2 } from 'lucide-react'
 import { AdminPage } from '../../components/admin/AdminLayout'
 import { EditorCard, ListEditor, SaveBar, useDraft } from '../../components/admin/Editor'
 import { Dropzone, FotoKecil } from '../../components/admin/Dropzone'
+import { PilihLokasi } from '../../components/admin/PilihLokasi'
+import { EditorBatas } from '../../components/admin/EditorBatas'
+import { googleMapsAktif } from '../../components/map/config'
 import { Button } from '../../components/ui/Button'
 import { SelectField, TextArea, TextField } from '../../components/ui/Form'
 import { Modal, Toast } from '../../components/ui/Modal'
@@ -10,7 +13,7 @@ import { Tabs } from '../../components/ui/Tabs'
 import { seedBerita, seedProduk } from '../../data/content'
 import { useKegiatan, usePenduduk, usePeta, usePotensi, useProduk, useProfil, useSemuaBerita, useSitus } from '../../data/hooks'
 import { buangContoh, dokumenContoh } from '../../data/kosong'
-import { kategoriPeta, titikPapan } from '../../data/konten'
+import { batasPapan, kategoriPeta, pusatDusun, titikPapan } from '../../data/konten'
 import { firebaseAktif } from '../../lib/firebase'
 import { sama } from '../../lib/sama'
 import { resetStored } from '../../lib/store'
@@ -140,33 +143,16 @@ function PetaEditor() {
   const [peta, setPeta] = usePeta()
   const { draft, ubah, dirty, reset } = useDraft(peta)
   const { saving, toast, setToast, simpan } = useSimpan(setPeta, 'Peta disimpan.')
-
-  const ambilSrc = (v: string) => {
-    // Admin boleh menempel seluruh kode <iframe …>; ambil isi src-nya saja.
-    const m = v.match(/src="([^"]+)"/)
-    return (m ? m[1] : v).trim()
-  }
+  const [versiBatas, setVersiBatas] = useState(0)
 
   return (
     <>
-      <EditorCard
-        title="Google My Maps"
-        desc={
-          <>
-            Buat peta di Google My Maps, tandai tempat-tempat penting, lalu pilih <b>Bagikan → Sematkan di situs saya</b>. Tempel
-            kode atau link-nya di sini. Selama kosong, website menampilkan citra satelit Susukan 1 dengan penanda tempat.
-          </>
-        }
-      >
-        <TextArea
-          label="Kode / link embed"
-          rows={3}
-          value={draft.embedUrl}
-          onChange={(e) => ubah((d) => (d.embedUrl = ambilSrc(e.target.value)))}
-          placeholder='<iframe src="https://www.google.com/maps/d/embed?mid=…"></iframe>'
-          helper={draft.embedUrl && !draft.embedUrl.startsWith('https://www.google.com/maps') ? 'Link sebaiknya diawali https://www.google.com/maps…' : undefined}
-        />
-      </EditorCard>
+      {!googleMapsAktif && (
+        <div className="rounded-lg border border-line bg-subtle p-4 text-body-sm text-fg-secondary">
+          Google Maps belum aktif (API key belum diisi), jadi peta memakai gambar Papan Peta Informasi. Lokasi tetap bisa diatur dengan klik
+          gambar atau menempel link Google Maps.
+        </div>
+      )}
 
       <EditorCard
         title="Tempat penting"
@@ -174,8 +160,8 @@ function PetaEditor() {
       >
         <div className="flex flex-col gap-3 rounded-lg border border-line bg-subtle p-4 sm:flex-row sm:items-center">
           <p className="flex-1 text-body-sm text-fg-secondary">
-            Isi otomatis dengan 10 fasilitas (1–10) dan 8 tokoh masyarakat (A–H) dari Papan Peta Informasi Susukan 1, lengkap dengan link Google
-            Maps dan posisi penanda. Daftar yang ada sekarang akan diganti; belum tersimpan sebelum menekan Simpan.
+            Isi otomatis dengan 10 fasilitas (1–10) dan 8 tokoh masyarakat (A–H) dari Papan Peta Informasi Susukan 1, lengkap dengan link & koordinat
+            Google Maps. Daftar yang ada sekarang akan diganti; belum tersimpan sebelum menekan Simpan.
           </p>
           <Button variant="secondary" icon={<MapPinned />} onClick={() => ubah((d) => (d.titik = structuredClone(titikPapan)))}>
             Isi dari papan peta
@@ -184,7 +170,7 @@ function PetaEditor() {
         <ListEditor
           items={draft.titik}
           onChange={(v) => ubah((d) => (d.titik = v))}
-          blank={() => ({ kode: '', nama: '', kategori: 'Fasilitas umum', keterangan: '', x: 50, y: 50, gmaps: '' })}
+          blank={() => ({ kode: '', nama: '', kategori: 'Fasilitas umum', keterangan: '', lat: pusatDusun.lat, lng: pusatDusun.lng, gmaps: '' })}
           addLabel="Tambah tempat"
           render={(t, set) => (
             <div className="flex flex-col gap-3">
@@ -197,35 +183,73 @@ function PetaEditor() {
                 <TextField label="Keterangan (opsional)" value={t.keterangan ?? ''} onChange={(e) => set({ keterangan: e.target.value })} placeholder="mis. Kepala RT 1" />
               </div>
               <TextField label="Link Google Maps (opsional)" type="url" value={t.gmaps} onChange={(e) => set({ gmaps: e.target.value })} placeholder="https://maps.app.goo.gl/…" />
-              <div className="grid gap-3 sm:grid-cols-2">
-                <TextField
-                  label="Posisi penanda: dari kiri (%)"
-                  type="number"
-                  min={0}
-                  max={100}
-                  step={0.1}
-                  value={t.x}
-                  onChange={(e) => set({ x: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })}
-                  helper="Ujung penanda pada gambar peta satelit."
+              <BukaTutup label={`Atur lokasi di peta (${t.lat.toFixed(5)}, ${t.lng.toFixed(5)})`}>
+                <PilihLokasi
+                  value={{ lat: t.lat, lng: t.lng }}
+                  kategori={t.kategori}
+                  kode={t.kode}
+                  lain={draft.titik.filter((o) => o !== t)}
+                  onPilih={(v) =>
+                    set({
+                      lat: v.lat,
+                      lng: v.lng,
+                      ...(v.gmaps ? { gmaps: v.gmaps } : {}),
+                      ...(v.nama && !t.nama.trim() ? { nama: v.nama } : {}),
+                    })
+                  }
                 />
-                <TextField
-                  label="Posisi penanda: dari atas (%)"
-                  type="number"
-                  min={0}
-                  max={100}
-                  step={0.1}
-                  value={t.y}
-                  onChange={(e) => set({ y: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })}
-                />
-              </div>
+              </BukaTutup>
             </div>
           )}
         />
       </EditorCard>
 
+      <EditorCard
+        title="Garis batas dusun"
+        desc="Garis merah putus-putus di peta. Geser titik sudut, tarik titik kecil di tengah garis untuk menambah sudut, klik kanan titik sudut untuk menghapus."
+      >
+        {googleMapsAktif ? (
+          <BukaTutup label={`Ubah garis batas (${draft.batas.length} titik sudut)`}>
+            <EditorBatas key={versiBatas} batas={draft.batas} onChange={(b) => ubah((d) => (d.batas = b))} />
+          </BukaTutup>
+        ) : (
+          <p className="text-body-sm text-fg-secondary">Garis batas hanya bisa diubah setelah Google Maps aktif. Saat ini memakai garis dari papan peta.</p>
+        )}
+        <Button
+          variant="secondary"
+          icon={<RotateCcw />}
+          className="self-start"
+          onClick={() => {
+            ubah((d) => (d.batas = structuredClone(batasPapan)))
+            setVersiBatas((v) => v + 1)
+          }}
+        >
+          Kembalikan ke batas papan peta
+        </Button>
+      </EditorCard>
+
       <SaveBar dirty={dirty} saving={saving} onSave={() => simpan(draft)} onReset={reset} />
       <Toast message={toast} onDone={() => setToast(null)} />
     </>
+  )
+}
+
+/** Bagian yang baru dimuat saat dibuka (peta Google dihitung per muat, jadi jangan dimuat semua sekaligus). */
+function BukaTutup({ label, children }: { label: string; children: ReactNode }) {
+  const [buka, setBuka] = useState(false)
+  return (
+    <div className="flex flex-col gap-3">
+      <button
+        type="button"
+        onClick={() => setBuka((v) => !v)}
+        aria-expanded={buka}
+        className="inline-flex items-center gap-1.5 self-start text-body-sm font-medium text-fg-brand hover:underline"
+      >
+        <MapPinned className="size-4" aria-hidden />
+        {buka ? 'Tutup peta' : label}
+      </button>
+      {buka && children}
+    </div>
   )
 }
 

@@ -27,7 +27,7 @@ export default function Cari() {
 
   return (
     <>
-      <PageHero eyebrow="Pencarian" title="Hasil" accent="pencarian" description="Cari berita, UMKM, atau tempat di dusun.">
+      <PageHero title="Hasil" accent="pencarian" description="Cari berita, UMKM, atau tempat di dusun.">
         <SearchInput
           className="w-full max-w-[620px]"
           placeholder="Cari berita, produk UMKM, atau tempat…"
@@ -70,7 +70,7 @@ export default function Cari() {
                 <h2 className="mb-6 text-h2 text-fg">Tempat ({hitTempat.length})</h2>
                 <div className="flex flex-wrap gap-3">
                   {hitTempat.map((t) => (
-                    <Link key={t.nama} to="/peta" className="inline-flex items-center gap-2 rounded-full border border-line bg-glass px-4 py-2 text-body-sm text-fg hover:bg-subtle">
+                    <Link key={t.nama} to="/peta" className="inline-flex min-h-10 items-center gap-2 rounded-md border border-line bg-glass px-4 py-2 text-body-sm text-fg hover:bg-subtle">
                       {t.nama} <Badge tone="neutral" dot={false}>{t.kategori}</Badge>
                     </Link>
                   ))}

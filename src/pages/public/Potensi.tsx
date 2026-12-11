@@ -1,10 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { PageHero } from '../../components/layout/PageHero'
 import { Section } from '../../components/layout/Section'
 import { SectionHeader } from '../../components/ui/SectionHeader'
 import { Badge } from '../../components/ui/Badge'
-import { Button, ButtonLink } from '../../components/ui/Button'
+import { Button } from '../../components/ui/Button'
 import { PotensiCard, UmkmCard, glassCard } from '../../components/ui/Cards'
 import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { SearchInput, TextField } from '../../components/ui/Form'
@@ -23,22 +23,21 @@ export default function Potensi() {
   return (
     <>
       <PageHero
-        eyebrow="Potensi & UMKM"
         title="Potensi &"
         accent="UMKM"
-        description="Kekayaan alam Susukan 1 dan toko serta usaha warganya."
+        description="Warisan budaya, tempat bersejarah, dan usaha warga Susukan 1."
       />
 
       {(adaUnggulan || pot.daftar.length > 0) && (
       <Section>
-        <SectionHeader eyebrow="Potensi unggulan" title="Yang membuat" accent="kami bangga" />
+        <SectionHeader title="Kebanggaan" accent="Susukan" />
         {adaUnggulan && (
         <div className={cn(glassCard, 'mt-8 flex flex-col gap-6 p-2 md:mt-12 lg:flex-row lg:items-center lg:gap-8')}>
           <Photo src={u.foto} label={u.fotoLabel} className="h-[260px] w-full md:h-[420px] lg:w-[680px] lg:shrink-0" />
           <div className="flex flex-1 flex-col items-start gap-6 p-4 lg:p-0 lg:pr-12">
             {u.kategori && <Badge>{u.kategori}</Badge>}
             <h3 className="font-display text-[30px] leading-[38px] font-bold tracking-[-0.8px] md:text-h1">
-              <span className="text-fg">{u.judul}</span> <span className="text-fg-brand">{u.aksen}</span>
+              <span className="text-fg">{u.judul}</span> {u.aksen && <span className="garis-batas text-fg">{u.aksen}</span>}
             </h3>
             <p className="text-body md:text-body-lg text-fg-secondary">{u.deskripsi}</p>
             <div className="flex flex-wrap gap-8">
@@ -49,15 +48,12 @@ export default function Potensi() {
                 </div>
               ))}
             </div>
-            <ButtonLink to="/kabar" variant="secondary" size="sm" icon={<ArrowUpRight />}>
-              Selengkapnya
-            </ButtonLink>
           </div>
         </div>
         )}
         <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {pot.daftar.map((p) => (
-            <PotensiCard key={p.judul} title={p.judul} description={p.deskripsi} photo={p.foto} photoLabel={p.fotoLabel} to="/kabar" />
+            <PotensiCard key={p.judul} title={p.judul} description={p.deskripsi} photo={p.foto} photoLabel={p.fotoLabel} />
           ))}
         </div>
       </Section>
@@ -83,7 +79,6 @@ function Katalog() {
     <Section tone="subtle" id="katalog">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <SectionHeader
-          eyebrow="Usaha warga"
           title="Daftar"
           accent="UMKM"
           description="Toko dan usaha warga dusun. Klik Maps untuk melihat lokasinya."
@@ -114,7 +109,7 @@ function Katalog() {
       </div>
       {list.length > limit && (
         <div className="mt-10 flex justify-center">
-          <Button variant="secondary" icon={<ArrowRight />} onClick={() => setLimit((l) => l + PAGE)}>
+          <Button variant="secondary" onClick={() => setLimit((l) => l + PAGE)}>
             Muat lebih banyak
           </Button>
         </div>

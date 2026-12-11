@@ -30,6 +30,9 @@ export type Produk = {
   aktif: boolean
   /** true = baru didaftarkan, menunggu dicek admin */
   menunggu?: boolean
+  /** Koordinat toko. Kosong = tidak tampil sebagai penanda di peta. */
+  lat?: number
+  lng?: number
 }
 
 export const kategoriBerita = ['Kegiatan', 'Pengumuman', 'Kesehatan', 'UMKM', 'Pertanian'] as const

@@ -1,100 +1,107 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* ------------------------------------------------------------------
-   Design tokens — diambil dari page "Design System" di Figma
-   (Fondasi > Mode terang / Mode gelap)
+   Design tokens. Arah desain & alasan tiap pilihan: lihat DESIGN.md
    ------------------------------------------------------------------ */
 :root {
-  --color-bg-page: #ffffff;
-  --color-bg-subtle: #f6f2ea;
-  --color-bg-muted: #efe9de;
-  --color-bg-brand: #2f5e52;
-  --color-bg-brand-strong: #1e3a33;
-  --color-bg-brand-soft: #eef4f2;
-  --color-bg-accent: #2f5e52;
-  --color-bg-accent-soft: #eef4f2;
+  /* Netral: kertas hangat + permukaan putih */
+  --color-bg-page: #fbfaf3;
+  --color-bg-subtle: #eff4e2;
+  --color-bg-muted: #e3ebcf;
+  /* Inti 1: hijau padi. Inti 2: hijau daun tua (hero, footer) */
+  --color-bg-brand: #1d7a3e;
+  --color-bg-brand-strong: #0f3b22;
+  --color-bg-brand-soft: #e4f1e4;
+  --color-bg-accent: #1d7a3e;
+  --color-bg-accent-soft: #e4f1e4;
+  /* Aksen: kuning padi, hanya untuk momen kunci */
+  --color-bg-sun: #f5c518;
   --color-bg-glass: #ffffff;
-  --color-bg-glass-dark: #ffffff29;
-  --color-bg-danger-soft: #e5484d1f;
+  --color-bg-glass-dark: #ffffff1f;
+  --color-bg-danger-soft: #fbe3e2;
 
-  --color-text-primary: #17201d;
-  --color-text-secondary: #66716d;
+  --color-text-primary: #15241b;
+  --color-text-secondary: #4f5f54;
   --color-text-on-brand: #ffffff;
-  --color-text-on-brand-muted: #ddeae5;
-  --color-text-brand: #2f5e52;
-  --color-text-accent: #2f5e52;
+  --color-text-on-brand-muted: #d3ead8;
+  --color-text-brand: #1a6e37;
+  --color-text-accent: #1a6e37;
   --color-text-on-accent: #ffffff;
+  --color-text-on-sun: #15241b;
   --color-text-on-dark: #ffffff;
-  --color-text-on-dark-muted: #ddeae5;
-  --color-text-danger: #b4232a;
+  --color-text-on-dark-muted: #cfe3d4;
+  --color-text-danger: #b42318;
 
-  --color-border-default: #e5ded1;
-  --color-border-brand: #2f5e52;
-  --color-border-glass: #efe9de;
-  --color-border-glass-dark: #ffffff4d;
+  --color-border-default: #dce4cc;
+  --color-border-brand: #1d7a3e;
+  --color-border-glass: #dce4cc;
+  --color-border-glass-dark: #ffffff40;
 
-  --color-icon-brand: #2f5e52;
-  --color-icon-secondary: #66716d;
+  --color-icon-brand: #1d7a3e;
+  --color-icon-secondary: #4f5f54;
   --color-icon-on-brand: #ffffff;
   --color-icon-on-accent: #ffffff;
   --color-icon-on-dark: #ffffff;
-  --color-icon-danger: #e5484d;
+  --color-icon-danger: #c4320a;
 
-  --shadow-panel: 0px 10px 28px -6px rgba(23, 33, 28, 0.06), 0px 2px 6px 0px rgba(23, 33, 28, 0.04);
-  --shadow-raised: 0px 16px 40px -8px rgba(23, 33, 28, 0.12);
+  /* Bayangan hanya untuk yang melayang (modal, menu, label peta) */
+  --shadow-panel: 0px 6px 18px -6px rgba(15, 59, 34, 0.18);
+  --shadow-raised: 0px 18px 40px -12px rgba(15, 59, 34, 0.28);
 
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --color-bg-page: #0c1110;
-  --color-bg-subtle: #111816;
-  --color-bg-muted: #161e1c;
-  --color-bg-brand: #7cc3ae;
-  --color-bg-brand-strong: #111816;
-  --color-bg-brand-soft: #7cc3ae29;
-  --color-bg-accent: #7cc3ae;
-  --color-bg-accent-soft: #7cc3ae29;
-  --color-bg-glass: #161e1c;
-  --color-bg-glass-dark: #ffffff29;
-  --color-bg-danger-soft: #e5484d1f;
+  --color-bg-page: #0e1711;
+  --color-bg-subtle: #142219;
+  --color-bg-muted: #1a2b20;
+  --color-bg-brand: #5fcf86;
+  --color-bg-brand-strong: #0b2416;
+  --color-bg-brand-soft: #5fcf8624;
+  --color-bg-accent: #5fcf86;
+  --color-bg-accent-soft: #5fcf8624;
+  --color-bg-sun: #f5c518;
+  --color-bg-glass: #16251b;
+  --color-bg-glass-dark: #ffffff1f;
+  --color-bg-danger-soft: #f9707024;
 
-  --color-text-primary: #ecf0ee;
-  --color-text-secondary: #9aa6a1;
-  --color-text-on-brand: #0c1110;
-  --color-text-on-brand-muted: #ddeae5;
-  --color-text-brand: #7cc3ae;
-  --color-text-accent: #7cc3ae;
-  --color-text-on-accent: #0c1110;
+  --color-text-primary: #eaf2ea;
+  --color-text-secondary: #a3b5a8;
+  --color-text-on-brand: #0e1711;
+  --color-text-on-brand-muted: #d3ead8;
+  --color-text-brand: #6fd894;
+  --color-text-accent: #6fd894;
+  --color-text-on-accent: #0e1711;
+  --color-text-on-sun: #15241b;
   --color-text-on-dark: #ffffff;
-  --color-text-on-dark-muted: #ddeae5;
-  --color-text-danger: #ff8a8e;
+  --color-text-on-dark-muted: #c3d8c8;
+  --color-text-danger: #ff9b8f;
 
-  --color-border-default: #29332f;
-  --color-border-brand: #7cc3ae;
-  --color-border-glass: #29332f;
-  --color-border-glass-dark: #ffffff4d;
+  --color-border-default: #263a2c;
+  --color-border-brand: #5fcf86;
+  --color-border-glass: #263a2c;
+  --color-border-glass-dark: #ffffff40;
 
-  --color-icon-brand: #7cc3ae;
-  --color-icon-secondary: #9aa6a1;
-  --color-icon-on-brand: #0c1110;
-  --color-icon-on-accent: #0c1110;
+  --color-icon-brand: #6fd894;
+  --color-icon-secondary: #a3b5a8;
+  --color-icon-on-brand: #0e1711;
+  --color-icon-on-accent: #0e1711;
   --color-icon-on-dark: #ffffff;
-  --color-icon-danger: #ff8a8e;
+  --color-icon-danger: #ff9b8f;
 
-  --shadow-panel: 0px 10px 28px -6px rgba(0, 0, 0, 0.35), 0px 2px 6px 0px rgba(0, 0, 0, 0.25);
-  --shadow-raised: 0px 16px 40px -8px rgba(0, 0, 0, 0.5);
+  --shadow-panel: 0px 6px 18px -6px rgba(0, 0, 0, 0.5);
+  --shadow-raised: 0px 18px 40px -12px rgba(0, 0, 0, 0.6);
 
   color-scheme: dark;
 }
 
 /* Expose tokens to Tailwind utilities: bg-page, text-primary, border-default, ... */
 @theme inline {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
   --color-page: var(--color-bg-page);
   --color-subtle: var(--color-bg-subtle);
@@ -104,6 +111,7 @@
   --color-brand-soft: var(--color-bg-brand-soft);
   --color-accent: var(--color-bg-accent);
   --color-accent-soft: var(--color-bg-accent-soft);
+  --color-sun: var(--color-bg-sun);
   --color-glass: var(--color-bg-glass);
   --color-glass-dark: var(--color-bg-glass-dark);
   --color-danger-soft: var(--color-bg-danger-soft);
@@ -115,6 +123,7 @@
   --color-fg-brand: var(--color-text-brand);
   --color-fg-accent: var(--color-text-accent);
   --color-fg-on-accent: var(--color-text-on-accent);
+  --color-fg-on-sun: var(--color-text-on-sun);
   --color-fg-on-dark: var(--color-text-on-dark);
   --color-fg-on-dark-muted: var(--color-text-on-dark-muted);
   --color-fg-danger: var(--color-text-danger);
@@ -128,9 +137,9 @@
   --color-icon-secondary: var(--color-icon-secondary);
   --color-icon-danger: var(--color-icon-danger);
 
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
   --radius-full: 999px;
 
   --shadow-panel: var(--shadow-panel);
@@ -148,9 +157,53 @@
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
-  button {
+  /* Semua kontrol aktif menunjukkan bisa diklik; yang nonaktif tidak */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='file'] {
     cursor: pointer;
   }
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-border-brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+/* Motif identitas: garis putus-putus seperti garis batas dusun di papan peta */
+@utility garis-batas {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--color-bg-sun);
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: none;
+}
+@utility pembatas {
+  height: 0;
+  border-top: 4px dotted var(--color-bg-sun);
 }
 
 /* Typography scale (Figma text styles) */
@@ -202,11 +255,9 @@
   line-height: 20px;
 }
 @utility text-caption {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 600;
-  letter-spacing: 0.48px;
-  text-transform: uppercase;
 }
 
 @utility container-page {

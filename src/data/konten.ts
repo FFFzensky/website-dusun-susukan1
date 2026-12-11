@@ -3,6 +3,7 @@
  * Nilai di file ini adalah DATA CONTOH dari desain Figma — dipakai selama
  * dokumen di database belum diisi. Teks dalam [kurung siku] masih placeholder.
  */
+import type { Koordinat } from '../lib/geo'
 
 /* ------------------------------ Situs ------------------------------ */
 
@@ -39,7 +40,7 @@ export const seedSitus: Situs = {
   namaDusun: 'Dusun Susukan 1',
   kelurahan: 'Kelurahan Margokaton',
   desa: 'Desa [Nama Desa]',
-  deskripsi: 'Website resmi Dusun Susukan 1 — pusat informasi profil, data warga, potensi, dan kegiatan dusun.',
+  deskripsi: 'Website resmi Dusun Susukan 1: profil, data warga, potensi, dan kegiatan dusun.',
   kampusKKN: 'Tim KKN [Nama Kampus]',
   kontak: {
     alamat: 'Rumah Kadus, RT 01, Susukan 1',
@@ -55,7 +56,7 @@ export const seedSitus: Situs = {
     nama: '[Nama Kepala Dusun]',
     foto: '',
     kutipan:
-      'Website ini kami hadirkan agar siapa pun dapat mengenal Susukan 1 — tanahnya, warganya, dan semangat gotong royongnya.',
+      'Website ini kami hadirkan agar siapa pun dapat mengenal Susukan 1: tanahnya, warganya, dan semangat gotong royongnya.',
     sambutan:
       'Melalui website ini kami ingin memperkenalkan potensi dusun, mempermudah warga mendapatkan informasi, dan mendukung produk UMKM warga. Terima kasih kepada tim KKN yang telah membantu mewujudkannya.',
   },
@@ -100,10 +101,35 @@ export type Profil = {
   lembaga: Lembaga[]
 }
 
+/** Struktur pengurus menurut papan peta (foto diisi lewat admin). */
+export const strukturPapan: { kadus: Orang; rw: Orang[]; rt: Orang[] } = {
+  kadus: { nama: 'Saptono', jabatan: 'Kepala Dukuh', foto: '' },
+  rw: [
+    { nama: 'Suparyanto', jabatan: 'Kepala RW 1', foto: '' },
+    { nama: 'Bairuni Widayana', jabatan: 'Kepala RW 2', foto: '' },
+  ],
+  rt: [
+    { nama: 'Tarwadi', jabatan: 'Kepala RT 1', foto: '' },
+    { nama: 'Kahana', jabatan: 'Kepala RT 2', foto: '' },
+    { nama: 'Drs. Yunanta', jabatan: 'Kepala RT 3', foto: '' },
+    { nama: 'Heri Paryanto', jabatan: 'Kepala RT 4', foto: '' },
+    { nama: 'Witono', jabatan: 'Kepala RT 5', foto: '' },
+  ],
+}
+
+/** Kartu "Mereka yang melayani" di Beranda, sesuai daftar dari pengurus dusun. */
+export const pengurusPapan: Orang[] = [
+  { nama: 'Witono', jabatan: 'Kepala RT 5', foto: '' },
+  { nama: 'Heri Paryanto', jabatan: 'Kepala RT 4', foto: '' },
+  { nama: 'Drs. Yunanta', jabatan: 'Kepala RT 3', foto: '' },
+  { nama: 'Kahana', jabatan: 'Kepala RT 2', foto: '' },
+  { nama: 'Maryoto', jabatan: 'LPM', foto: '' },
+]
+
 export const seedProfil: Profil = {
   sejarah: {
     paragraf: [
-      '[Tuliskan asal-usul nama Susukan di sini — misalnya dari kata "susukan" yang berarti saluran air, karena dusun ini dilalui saluran irigasi yang mengaliri sawah warga sejak masa lampau.]',
+      '[Tuliskan asal-usul nama Susukan di sini, misalnya dari kata "susukan" yang berarti saluran air, karena dusun ini dilalui saluran irigasi yang mengaliri sawah warga sejak masa lampau.]',
       '[Ceritakan tokoh pendiri, perkembangan dusun, dan peristiwa penting berdasarkan wawancara dengan sesepuh dan Kepala Dusun.]',
     ],
     timeline: [
@@ -135,23 +161,8 @@ export const seedProfil: Profil = {
     fotoPeta: '',
   },
   periode: '[tahun]',
-  struktur: {
-    kadus: { nama: '[Nama Kadus]', jabatan: 'Kepala Dusun', foto: '' },
-    rw: [{ nama: '[Nama Ketua]', jabatan: 'Ketua RW', foto: '' }],
-    rt: [
-      { nama: '[Nama Ketua]', jabatan: 'Ketua RT 01', foto: '' },
-      { nama: '[Nama Ketua]', jabatan: 'Ketua RT 02', foto: '' },
-      { nama: '[Nama Ketua]', jabatan: 'Ketua RT 03', foto: '' },
-      { nama: '[Nama Ketua]', jabatan: 'Ketua RT 04', foto: '' },
-    ],
-  },
-  pengurusBeranda: [
-    { nama: '[Nama Kadus]', jabatan: 'Kepala Dusun', foto: '' },
-    { nama: '[Nama Ketua]', jabatan: 'Ketua RW', foto: '' },
-    { nama: '[Nama Ketua]', jabatan: 'Ketua RT 01', foto: '' },
-    { nama: '[Nama Ketua]', jabatan: 'Ketua RT 02', foto: '' },
-    { nama: '[Nama Ketua]', jabatan: 'Ketua PKK', foto: '' },
-  ],
+  struktur: strukturPapan,
+  pengurusBeranda: pengurusPapan,
   lembaga: [
     { nama: 'PKK', keterangan: 'Arisan, pelatihan keterampilan, dan kerajinan ibu-ibu. Ketua: [Nama].', ikon: 'heart' },
     { nama: 'Karang Taruna', keterangan: 'Kegiatan pemuda, olahraga, dan acara 17 Agustus. Ketua: [Nama].', ikon: 'users' },
@@ -265,6 +276,12 @@ export const kategoriTokoh = 'Tokoh masyarakat'
 
 /** Gambar peta satelit (dari Papan Peta Informasi Susukan 1) untuk peta pratinjau. */
 export const gambarPeta = '/images/peta-susukan1.webp'
+/** Rasio gambar peta (lebar / tinggi). */
+export const rasioPeta = 1600 / 1608
+/** Pusat peta bawaan (tengah Dusun Susukan 1). */
+export const pusatDusun: Koordinat = { lat: -7.7105, lng: 110.2880 }
+/** Kategori penanda untuk UMKM (diambil dari data UMKM, bukan daftar tempat). */
+export const kategoriUmkm = 'UMKM'
 
 export type Titik = {
   /** Kode penanda seperti di papan peta: angka untuk fasilitas, huruf untuk tokoh masyarakat */
@@ -273,58 +290,72 @@ export type Titik = {
   kategori: string
   /** Jabatan / keterangan singkat, mis. "Kepala RT 1" */
   keterangan?: string
-  /** Posisi ujung penanda (persen dari kiri & atas) pada gambar peta pratinjau */
-  x: number
-  y: number
+  /** Koordinat tempat (ujung penanda) */
+  lat: number
+  lng: number
   /** Link Google Maps tempat ini (opsional) */
   gmaps: string
 }
 
 export type Peta = {
-  /** URL embed Google My Maps (Bagikan → Sematkan peta → ambil src iframe) */
-  embedUrl: string
+  /** Tidak dipakai lagi (dulu: URL embed Google My Maps). */
+  embedUrl?: string
   titik: Titik[]
+  /** Garis batas dusun (titik-titik sudut, searah jarum jam) */
+  batas: Koordinat[]
 }
 
-/** Isi Papan Peta Informasi Susukan 1 (KKNM UNY 2026). Link diambil dari QR code di papan. */
+/** Isi Papan Peta Informasi Susukan 1 (KKNM UNY 2026). Link dari QR code di papan, koordinat dari link tersebut. */
 export const titikPapan: Titik[] = [
-  { kode: '1', nama: 'Masjid Darul Falah', kategori: 'Tempat ibadah', x: 54.8, y: 61.1, gmaps: 'https://maps.app.goo.gl/VaVzgqB4GhdJSbVD6' },
-  { kode: '2', nama: 'Mushola Al Iman', kategori: 'Tempat ibadah', x: 68.4, y: 33.2, gmaps: 'https://goo.gl/maps/sdjxZfseNKRyebjS7' },
-  { kode: '3', nama: 'Mushola Al Miftah', kategori: 'Tempat ibadah', x: 39.2, y: 52.9, gmaps: 'https://goo.gl/maps/Zzwi7xhSCGhTVCEL7' },
-  { kode: '4', nama: 'TK ABA Margokaton 1', kategori: 'Sekolah', x: 57.0, y: 59.2, gmaps: 'https://maps.app.goo.gl/6BvKcXeQ2PxmpH2q7' },
-  { kode: '5', nama: 'KB Aisyiyah Darul Falah', kategori: 'Sekolah', x: 57.7, y: 63.0, gmaps: 'https://maps.app.goo.gl/wYm4SuTCcZ6Nm6PM8' },
-  { kode: '6', nama: 'Makam Simbah Susuk', kategori: 'Tempat sejarah', x: 53.1, y: 28.9, gmaps: 'https://goo.gl/maps/4a4JhACfwwKFDzKs7' },
-  { kode: '7', nama: 'Yoni Pesanggrahan Handoko', kategori: 'Tempat sejarah', x: 48.9, y: 11.3, gmaps: 'https://maps.app.goo.gl/Kk924dtVhjZDikaKA' },
-  { kode: '8', nama: 'Tugu Ngejaman', kategori: 'Fasilitas umum', x: 46.7, y: 52.2, gmaps: 'https://goo.gl/maps/ve6HLhKZHVcyfyab8' },
-  { kode: '9', nama: 'Lapangan Voli Susukan 1', kategori: 'Fasilitas umum', x: 55.4, y: 52.0, gmaps: 'https://maps.app.goo.gl/1qAKYcKWCW6z7g939' },
-  { kode: '10', nama: 'Makam Ngestisono', kategori: 'Fasilitas umum', x: 58.8, y: 28.4, gmaps: 'https://maps.app.goo.gl/JafYXEqPmDpZtZG6A' },
-  { kode: 'A', nama: 'Bpk Saptono', kategori: 'Tokoh masyarakat', keterangan: 'Kepala Dukuh Susukan 1', x: 33.5, y: 59.6, gmaps: 'https://maps.app.goo.gl/zyxUzEsHGkyYeFLfA' },
-  { kode: 'B', nama: 'Bpk Tarwadi', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 1', x: 60.7, y: 21.8, gmaps: 'https://goo.gl/maps/PU6RKwdEcEf8tPMr8' },
-  { kode: 'C', nama: 'Bpk Kahana', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 2', x: 55.0, y: 45.6, gmaps: 'https://goo.gl/maps/gq35Wkv73ckUpGN58' },
-  { kode: 'D', nama: 'Bpk Drs. Yunanta', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 3', x: 35.0, y: 55.8, gmaps: 'https://goo.gl/maps/EU5Gk9u58tDgRcjT6' },
-  { kode: 'E', nama: 'Bpk Heri Paryanto', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 4', x: 29.5, y: 49.4, gmaps: 'https://goo.gl/maps/UBmpsuhwxFowAyaHA' },
-  { kode: 'F', nama: 'Bpk Witono', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 5', x: 16.7, y: 46.5, gmaps: 'https://goo.gl/maps/Qx7z561ssteszUV8A' },
-  { kode: 'G', nama: 'Bpk Suparyanto', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RW 1', x: 67.1, y: 47.1, gmaps: 'https://goo.gl/maps/qg4e8gdE7FN2shb46' },
-  { kode: 'H', nama: 'Bpk Bairuni', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RW 2', x: 46.9, y: 55.6, gmaps: 'https://goo.gl/maps/CJs3guiXPsNvn4Kb8' },
+  { kode: '1', nama: 'Masjid Darul Falah', kategori: 'Tempat ibadah', lat: -7.7120315, lng: 110.2888097, gmaps: 'https://maps.app.goo.gl/VaVzgqB4GhdJSbVD6' },
+  { kode: '2', nama: 'Mushola Al Iman', kategori: 'Tempat ibadah', lat: -7.709726, lng: 110.289895, gmaps: 'https://goo.gl/maps/sdjxZfseNKRyebjS7' },
+  { kode: '3', nama: 'Mushola Al Miftah', kategori: 'Tempat ibadah', lat: -7.71133, lng: 110.287522, gmaps: 'https://goo.gl/maps/Zzwi7xhSCGhTVCEL7' },
+  { kode: '4', nama: 'TK ABA Margokaton 1', kategori: 'Sekolah', lat: -7.7123434, lng: 110.2890251, gmaps: 'https://maps.app.goo.gl/6BvKcXeQ2PxmpH2q7' },
+  { kode: '5', nama: 'KB Aisyiyah Darul Falah', kategori: 'Sekolah', lat: -7.712203, lng: 110.2891869, gmaps: 'https://maps.app.goo.gl/wYm4SuTCcZ6Nm6PM8' },
+  { kode: '6', nama: 'Makam Simbah Susuk', kategori: 'Tempat sejarah', lat: -7.709165, lng: 110.288479, gmaps: 'https://goo.gl/maps/4a4JhACfwwKFDzKs7' },
+  { kode: '7', nama: 'Yoni Pesanggrahan Handoko', kategori: 'Tempat sejarah', lat: -7.7079375, lng: 110.2883125, gmaps: 'https://maps.app.goo.gl/Kk924dtVhjZDikaKA' },
+  { kode: '8', nama: 'Tugu Ngejaman', kategori: 'Fasilitas umum', lat: -7.711335, lng: 110.288218, gmaps: 'https://goo.gl/maps/ve6HLhKZHVcyfyab8' },
+  { kode: '9', nama: 'Lapangan Voli Susukan 1', kategori: 'Fasilitas umum', lat: -7.7111455, lng: 110.2887825, gmaps: 'https://maps.app.goo.gl/1qAKYcKWCW6z7g939' },
+  { kode: '10', nama: 'Makam Ngestisono', kategori: 'Fasilitas umum', lat: -7.7093158, lng: 110.2891057, gmaps: 'https://maps.app.goo.gl/JafYXEqPmDpZtZG6A' },
+  { kode: 'A', nama: 'Bpk Saptono', kategori: 'Tokoh masyarakat', keterangan: 'Kepala Dukuh Susukan 1', lat: -7.7117375, lng: 110.2870469, gmaps: 'https://maps.app.goo.gl/zyxUzEsHGkyYeFLfA' },
+  { kode: 'B', nama: 'Bpk Tarwadi', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 1', lat: -7.70869, lng: 110.289278, gmaps: 'https://goo.gl/maps/PU6RKwdEcEf8tPMr8' },
+  { kode: 'C', nama: 'Bpk Kahana', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 2', lat: -7.710641, lng: 110.288808, gmaps: 'https://goo.gl/maps/gq35Wkv73ckUpGN58' },
+  { kode: 'D', nama: 'Bpk Drs. Yunanta', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 3', lat: -7.711456, lng: 110.287155, gmaps: 'https://goo.gl/maps/EU5Gk9u58tDgRcjT6' },
+  { kode: 'E', nama: 'Bpk Heri Paryanto', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 4', lat: -7.710937, lng: 110.286737, gmaps: 'https://goo.gl/maps/UBmpsuhwxFowAyaHA' },
+  { kode: 'F', nama: 'Bpk Witono', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RT 5', lat: -7.7107, lng: 110.285695, gmaps: 'https://goo.gl/maps/Qx7z561ssteszUV8A' },
+  { kode: 'G', nama: 'Bpk Suparyanto', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RW 1', lat: -7.710803, lng: 110.289774, gmaps: 'https://goo.gl/maps/qg4e8gdE7FN2shb46' },
+  { kode: 'H', nama: 'Bpk Bairuni Widayana', kategori: 'Tokoh masyarakat', keterangan: 'Kepala RW 2', lat: -7.711417, lng: 110.288074, gmaps: 'https://goo.gl/maps/CJs3guiXPsNvn4Kb8' },
 ]
 
-/** Struktur pengurus menurut papan peta (foto diisi lewat admin). */
-export const strukturPapan: { kadus: Orang; rw: Orang[]; rt: Orang[] } = {
-  kadus: { nama: 'Saptono', jabatan: 'Kepala Dukuh', foto: '' },
-  rw: [
-    { nama: 'Suparyanto', jabatan: 'Kepala RW 1', foto: '' },
-    { nama: 'Bairuni', jabatan: 'Kepala RW 2', foto: '' },
-  ],
-  rt: [
-    { nama: 'Tarwadi', jabatan: 'Kepala RT 1', foto: '' },
-    { nama: 'Kahana', jabatan: 'Kepala RT 2', foto: '' },
-    { nama: 'Drs. Yunanta', jabatan: 'Kepala RT 3', foto: '' },
-    { nama: 'Heri Paryanto', jabatan: 'Kepala RT 4', foto: '' },
-    { nama: 'Witono', jabatan: 'Kepala RT 5', foto: '' },
-  ],
-}
+/** Batas Dusun Susukan 1, ditelusuri dari garis merah di papan peta. */
+export const batasPapan: Koordinat[] = [
+  { lat: -7.707270, lng: 110.287581 },
+  { lat: -7.707516, lng: 110.287136 },
+  { lat: -7.707947, lng: 110.286807 },
+  { lat: -7.708655, lng: 110.286535 },
+  { lat: -7.709675, lng: 110.286362 },
+  { lat: -7.709709, lng: 110.286286 },
+  { lat: -7.709650, lng: 110.285778 },
+  { lat: -7.709731, lng: 110.285441 },
+  { lat: -7.710350, lng: 110.284948 },
+  { lat: -7.710932, lng: 110.284688 },
+  { lat: -7.711443, lng: 110.285231 },
+  { lat: -7.711753, lng: 110.285781 },
+  { lat: -7.712184, lng: 110.286204 },
+  { lat: -7.711946, lng: 110.286450 },
+  { lat: -7.712001, lng: 110.286615 },
+  { lat: -7.712416, lng: 110.286910 },
+  { lat: -7.712409, lng: 110.288697 },
+  { lat: -7.713758, lng: 110.289503 },
+  { lat: -7.712311, lng: 110.289468 },
+  { lat: -7.709019, lng: 110.291252 },
+  { lat: -7.708420, lng: 110.290866 },
+  { lat: -7.707783, lng: 110.289260 },
+  { lat: -7.707274, lng: 110.288139 },
+  { lat: -7.707235, lng: 110.287857 },
+]
 
 export const seedPeta: Peta = {
-  embedUrl: '',
   titik: titikPapan,
+  batas: batasPapan,
 }

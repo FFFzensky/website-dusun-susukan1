@@ -48,7 +48,6 @@ export default function DataPenduduk() {
   return (
     <>
       <PageHero
-        eyebrow="Data dusun"
         title="Data"
         accent="penduduk"
         description={`Gambaran kependudukan ${site.namaDusun} dalam angka dan grafik yang mudah dibaca.`}
@@ -63,7 +62,7 @@ export default function DataPenduduk() {
       {t.jiwa > 0 && (
       <Section>
         <div className="mb-8 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
-          <SectionHeader eyebrow="Ringkasan" title="Dalam" accent="angka" />
+          <SectionHeader title="Dalam" accent="angka" />
           {p.diperbarui && <Badge tone="neutral">Diperbarui {p.diperbarui}</Badge>}
         </div>
         <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
@@ -89,7 +88,6 @@ export default function DataPenduduk() {
       <Section tone="subtle">
         <div className="mb-8 flex flex-col gap-6 md:mb-12 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeader
-            eyebrow="Rincian"
             title="Lebih"
             accent="dekat"
             description="Pendidikan, pekerjaan, agama, dan status perkawinan warga."

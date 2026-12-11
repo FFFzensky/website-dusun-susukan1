@@ -61,7 +61,7 @@ export default function EditProfil() {
       </EditorCard>
 
       <EditorCard title="Visi & misi">
-        <TextArea label="Visi" rows={3} value={draft.visi} onChange={(e) => ubah((d) => (d.visi = e.target.value))} helper="Tanpa tanda kutip — tanda kutip ditambahkan otomatis." />
+        <TextArea label="Visi" rows={3} value={draft.visi} onChange={(e) => ubah((d) => (d.visi = e.target.value))} helper="Tanpa tanda kutip. Tanda kutip ditambahkan otomatis." />
         <TextField
           label="Catatan di bawah visi (opsional)"
           value={draft.visiCatatan}

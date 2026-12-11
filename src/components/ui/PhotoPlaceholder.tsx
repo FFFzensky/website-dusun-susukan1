@@ -16,7 +16,7 @@ type PhotoProps = {
  * Tempat foto. Selama `src` kosong, tampil kotak krem bertuliskan label
  * supaya jelas foto apa yang perlu diisi nanti.
  */
-export function Photo({ src, label, className, rounded = 'rounded-lg', showIcon = true }: PhotoProps) {
+export function Photo({ src, label, className, rounded = 'rounded-[8px]', showIcon = true }: PhotoProps) {
   const url = useFotoUrl(src)
   if (url) {
     return <img src={url} alt={label ?? ''} className={cn('object-cover', rounded, className)} loading="lazy" />

@@ -21,7 +21,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className={cn('inline-flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
+      className={cn('inline-flex w-fit max-w-full gap-1 overflow-x-auto rounded-md bg-subtle p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
     >
       {list.map((it) => {
         const active = it.value === value
@@ -33,7 +33,7 @@ export function Tabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(it.value)}
             className={cn(
-              'shrink-0 rounded-full border px-4 py-2 text-body-sm font-medium whitespace-nowrap transition',
+              'min-h-10 shrink-0 rounded-[8px] border px-4 py-2 text-body-sm font-semibold whitespace-nowrap transition',
               active
                 ? 'border-line bg-glass text-fg shadow-[0px_10px_14px_rgba(23,33,28,0.06),0px_2px_3px_rgba(23,33,28,0.04)]'
                 : 'border-transparent text-fg-secondary hover:text-fg',

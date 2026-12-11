@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MapPinned } from 'lucide-react'
+import { MapPinned, Users } from 'lucide-react'
 import { AdminPage } from '../../components/admin/AdminLayout'
 import { EditorCard, ListEditor, SaveBar, useDraft } from '../../components/admin/Editor'
 import { FotoKecil } from '../../components/admin/Dropzone'
@@ -8,7 +8,7 @@ import { SelectField, TextArea, TextField } from '../../components/ui/Form'
 import { Toast } from '../../components/ui/Modal'
 import { ikonLembaga } from '../../components/ui/ikonLembaga'
 import { useProfil } from '../../data/hooks'
-import { strukturPapan, type Lembaga, type Orang } from '../../data/konten'
+import { pengurusPapan, strukturPapan, type Lembaga, type Orang } from '../../data/konten'
 
 function OrangFields({ o, set }: { o: Orang; set: (p: Partial<Orang>) => void }) {
   return (
@@ -92,6 +92,19 @@ export default function EditPengurus() {
       </EditorCard>
 
       <EditorCard title="Pengurus di Beranda" desc="Kartu “Mereka yang melayani” di Beranda. Disarankan 5 orang.">
+        <div className="flex flex-col gap-3 rounded-lg border border-line bg-subtle p-4 sm:flex-row sm:items-center">
+          <p className="flex-1 text-body-sm text-fg-secondary">
+            Isi dengan Pak Witono (RT 5), Pak Heri Paryanto (RT 4), Pak Yunanta (RT 3), Pak Kahana (RT 2), dan Pak Maryoto (LPM). Foto yang
+            sudah ada di posisi yang sama tetap dipakai.
+          </p>
+          <Button
+            variant="secondary"
+            icon={<Users />}
+            onClick={() => ubah((d) => (d.pengurusBeranda = pengurusPapan.map((o, i) => ({ ...o, foto: d.pengurusBeranda[i]?.foto ?? '' }))))}
+          >
+            Isi daftar tokoh
+          </Button>
+        </div>
         <ListEditor
           items={draft.pengurusBeranda}
           onChange={(v) => ubah((d) => (d.pengurusBeranda = v))}

@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, MapPin, TrendingUp } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { Badge } from './Badge'
 import { Photo } from './PhotoPlaceholder'
 
-export const glassCard = 'bg-glass border border-line-glass rounded-xl shadow-panel'
+/** Kartu datar bergaris tepi. Tanpa bayangan: kartu tidak melayang di atas halaman. */
+export const glassCard = 'bg-glass border border-line rounded-lg'
 
-/** Kartu angka kaca. Dipakai di beranda, data penduduk, dan dasbor admin (trend opsional). */
+/** Kartu angka. Dipakai di data penduduk dan dasbor admin (keterangan tambahan opsional). */
 export function StatCard({
   icon,
   value,
@@ -31,10 +32,7 @@ export function StatCard({
         <p className="text-body-sm text-fg-secondary">{label}</p>
       </div>
       {trend && (
-        <span className="inline-flex items-center gap-1 text-body-sm font-medium text-fg-brand">
-          <TrendingUp className="size-3.5 shrink-0" aria-hidden />
-          {trend}
-        </span>
+        <span className="text-body-sm font-medium text-fg-secondary">{trend}</span>
       )}
     </div>
   )
@@ -65,13 +63,13 @@ export function InfoCard({
   )
 }
 
-/** Kartu potensi: foto bersudut di dalam kartu kaca, judul, deskripsi, tautan. */
+/** Kartu potensi: foto, judul, deskripsi, dan tautan kalau `to` diisi. */
 export function PotensiCard({
   title,
   description,
   photo,
   photoLabel,
-  to = '/potensi',
+  to,
   imageHeight = 'h-60',
 }: {
   title: string
@@ -82,15 +80,16 @@ export function PotensiCard({
   imageHeight?: string
 }) {
   return (
-    <article className={cn(glassCard, 'flex min-w-0 flex-col gap-2 p-2')}>
+    <article className={cn(glassCard, 'flex w-full min-w-0 flex-col gap-2 p-2')}>
       <Photo src={photo} label={photoLabel} className={cn('w-full', imageHeight)} />
       <div className="flex flex-col gap-2 p-4">
         <h3 className="text-h3 text-fg">{title}</h3>
         <p className="text-body-sm text-fg-secondary">{description}</p>
-        <Link to={to} className="inline-flex items-center gap-1 text-body-sm font-medium text-fg-brand hover:underline">
-          Selengkapnya
-          <ArrowUpRight className="size-4" aria-hidden />
-        </Link>
+        {to && (
+          <Link to={to} className="self-start text-body-sm font-semibold text-fg-brand underline-offset-4 hover:underline">
+            Lihat di halaman Potensi
+          </Link>
+        )}
       </div>
     </article>
   )
@@ -110,7 +109,7 @@ export function UmkmCard({ name, gmaps, photo }: { name: string; gmaps?: string;
             rel="noreferrer"
             aria-label={`Lokasi ${name} di Google Maps`}
             title="Buka di Google Maps"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-2 text-body-sm font-medium text-fg-on-accent transition hover:brightness-110"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 py-2 text-body-sm font-semibold text-fg-on-accent transition hover:brightness-110"
           >
             <MapPin className="size-4" aria-hidden />
             Maps
@@ -152,7 +151,7 @@ export function NewsCard({
       </div>
     </>
   )
-  const cls = cn(glassCard, 'flex min-w-0 flex-col gap-2 p-2 transition hover:-translate-y-0.5')
+  const cls = cn(glassCard, 'flex min-w-0 flex-col gap-2 p-2 transition hover:border-line-brand')
   return to ? (
     <Link to={to} className={cls}>
       {body}

@@ -3,10 +3,8 @@
  * Bagian yang kosong tidak ditampilkan di website publik.
  */
 import { sama } from '../lib/sama'
-import { seedKegiatan, seedPeta, seedPotensi, seedProfil, seedSitus, type Kegiatan, type Orang, type Peta, type PotensiDoc, type Profil, type Situs } from './konten'
+import { pengurusPapan, seedKegiatan, seedPeta, seedPotensi, seedProfil, seedSitus, strukturPapan, type Kegiatan, type Peta, type PotensiDoc, type Profil, type Situs } from './konten'
 import { seedPenduduk, type DataPenduduk } from './penduduk'
-
-const tanpaNama = (o: Orang): Orang => ({ ...o, nama: '' })
 
 export const kosongSitus: Situs = {
   ...seedSitus, // nama dusun, kelurahan, deskripsi, dan langkah surat memang berlaku
@@ -30,12 +28,9 @@ export const kosongProfil: Profil = {
     fotoPeta: '',
   },
   periode: '',
-  struktur: {
-    kadus: tanpaNama(seedProfil.struktur.kadus),
-    rw: seedProfil.struktur.rw.map(tanpaNama),
-    rt: seedProfil.struktur.rt.map(tanpaNama),
-  },
-  pengurusBeranda: seedProfil.pengurusBeranda.map(tanpaNama),
+  // nama pengurus asli dari papan peta & daftar pengurus dusun, bukan contoh
+  struktur: strukturPapan,
+  pengurusBeranda: pengurusPapan,
   lembaga: [],
 }
 

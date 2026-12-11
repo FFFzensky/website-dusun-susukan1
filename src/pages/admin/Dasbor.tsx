@@ -190,13 +190,13 @@ export default function Dasbor() {
                   </Badge>
                 </span>
                 <span className="hidden w-[90px] text-body-sm text-fg-secondary md:block">
-                  {b.status === 'Terbit' ? formatTanggal(b.tanggal) : '—'}
+                  {b.status === 'Terbit' ? formatTanggal(b.tanggal) : 'Belum terbit'}
                 </span>
                 <Badge tone={b.status === 'Terbit' ? 'lime' : 'neutral'}>{b.status}</Badge>
                 <Link
                   to={`/admin/berita/${b.id}`}
                   aria-label={`Ubah ${b.judul}`}
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-glass text-fg hover:bg-subtle"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-glass text-fg hover:bg-subtle"
                 >
                   <Pencil className="size-[18px]" />
                 </Link>
@@ -215,7 +215,7 @@ export default function Dasbor() {
               <Link
                 key={a.label}
                 to={a.to}
-                className="flex items-center justify-between gap-2 rounded-full border border-line bg-glass px-6 py-3 text-body font-semibold text-fg transition hover:bg-subtle"
+                className="flex min-h-11 items-center justify-between gap-2 rounded-md border border-line bg-glass px-5 py-3 text-body font-semibold text-fg transition hover:bg-subtle"
               >
                 {a.label}
                 <a.icon className="size-[18px] text-icon-brand" aria-hidden />

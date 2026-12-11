@@ -33,7 +33,6 @@ export default function Profil() {
   return (
     <>
       <PageHero
-        eyebrow="Profil dusun"
         title="Mengenal"
         accent={site.namaDusun.replace(/^Dusun\s+/i, '')}
         description="Sejarah, visi misi, kondisi wilayah, dan orang-orang yang menggerakkan dusun kami."
@@ -50,7 +49,7 @@ export default function Profil() {
       <Section>
         <div className="flex flex-col gap-10 lg:flex-row lg:gap-16">
           <div className="flex flex-1 flex-col gap-8">
-            <SectionHeader eyebrow="Sejarah" title="Asal-usul" accent="nama Susukan" />
+            <SectionHeader title="Asal-usul" accent="nama Susukan" />
             {sejarah.paragraf.map((p, i) => (
               <p key={i} className="text-body whitespace-pre-line md:text-body-lg text-fg-secondary">
                 {p}
@@ -84,7 +83,7 @@ export default function Profil() {
       {/* Visi Misi */}
       {(profil.visi || profil.misi.length > 0) && (
       <Section tone="subtle">
-        <SectionHeader eyebrow="Arah dusun" title="Visi &" accent="misi" />
+        <SectionHeader title="Visi &" accent="misi" />
         <div className="mt-8 grid gap-6 md:mt-12 lg:grid-cols-2">
           {profil.visi && (
           <div className="flex flex-col items-start gap-8 rounded-xl bg-brand-strong p-8 md:p-12 dark:border dark:border-line">
@@ -118,7 +117,6 @@ export default function Profil() {
       {adaWilayah && (
       <Section>
         <SectionHeader
-          eyebrow="Wilayah"
           title="Kondisi"
           accent="geografis"
           description={`Letak, luas, dan batas wilayah ${site.namaDusun}.`}
@@ -159,7 +157,6 @@ export default function Profil() {
       <Section tone="subtle">
         <SectionHeader
           align="center"
-          eyebrow="Pengurus"
           title="Struktur"
           accent="organisasi"
           description={`Susunan pengurus ${site.namaDusun}${profil.periode ? ` periode ${profil.periode}` : ''}.`}
@@ -217,7 +214,6 @@ export default function Profil() {
       {profil.lembaga.length > 0 && (
       <Section>
         <SectionHeader
-          eyebrow="Lembaga"
           title="Lembaga"
           accent="warga"
           description={`Wadah kegiatan warga ${site.namaDusun}.`}

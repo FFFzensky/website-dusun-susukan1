@@ -47,7 +47,7 @@ export function PublicLayout() {
       <ScrollToTop />
       <a
         href="#konten"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-fg-on-accent"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-fg-on-accent"
       >
         Lewati ke konten
       </a>

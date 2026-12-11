@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { firebaseAktif } from '../lib/firebase'
+import { bulat6, dariGambar } from '../lib/geo'
 import { useCollection, useDocument } from '../lib/store'
 import { kosongKegiatan, kosongPenduduk, kosongPeta, kosongPotensi, kosongProfil, kosongSitus } from './kosong'
 import { seedBerita, seedProduk, type Berita, type Produk } from './content'
 import { seedPenduduk, type DataPenduduk } from './penduduk'
 import {
+  batasPapan,
   seedKegiatan,
   seedPeta,
   seedPotensi,
@@ -49,7 +51,21 @@ const terbit = { field: 'status', equals: 'Terbit' }
 export const useBerita = () => useCollection<Berita>('berita', seedBerita, terbit)
 /** Semua berita termasuk draf — hanya untuk halaman admin. */
 export const useSemuaBerita = () => useCollection<Berita>('berita', seedBerita)
-export const useProduk = () => useCollection<Produk>('produk', seedProduk)
+/** Data lama menyimpan posisi sebagai persen di gambar peta (x/y); ubah ke koordinat. */
+type PosisiLama = { x?: number; y?: number; lat?: number; lng?: number }
+function keKoordinat<T extends PosisiLama>(o: T): T {
+  if (o.lat != null && o.lng != null) return o
+  if (o.x == null || o.y == null) return o
+  const k = dariGambar(o.x, o.y)
+  const { x: _x, y: _y, ...sisa } = o
+  return { ...sisa, lat: bulat6(k.lat), lng: bulat6(k.lng) } as T
+}
+
+export const useProduk = () => {
+  const [nilai, set, ...lain] = useCollection<Produk>('produk', seedProduk)
+  const rapi = useMemo(() => (nilai.some((p) => (p as PosisiLama).x != null) ? nilai.map(keKoordinat) : nilai), [nilai])
+  return [rapi, set, ...lain] as const
+}
 
 export const useSitus = () => useDocument<Situs>('konten/situs', awalSitus)
 /** Data lama menyimpan satu Ketua RW sebagai objek; sekarang daftar (bisa lebih dari satu RW). */
@@ -64,7 +80,14 @@ export const useProfil = () => {
 }
 export const usePotensi = () => useDocument<PotensiDoc>('konten/potensi', awalPotensi)
 export const useKegiatan = () => useDocument<Kegiatan>('konten/kegiatan', awalKegiatan)
-export const usePeta = () => useDocument<Peta>('konten/peta', awalPeta)
+export const usePeta = () => {
+  const [nilai, set, loaded, segar] = useDocument<Peta>('konten/peta', awalPeta)
+  const rapi = useMemo<Peta>(
+    () => ({ ...nilai, titik: (nilai.titik ?? []).map(keKoordinat), batas: nilai.batas ?? batasPapan }),
+    [nilai],
+  )
+  return [rapi, set, loaded, segar] as const
+}
 export const usePenduduk = () => useDocument<DataPenduduk>('konten/penduduk', awalPenduduk)
 
 /** Status muat semua halaman konten. `segar` = sudah dicocokkan dengan server, aman diubah admin. */

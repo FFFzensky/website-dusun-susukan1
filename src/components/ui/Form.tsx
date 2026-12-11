@@ -1,5 +1,5 @@
-import { useId, type ComponentProps, type ReactNode } from 'react'
-import { ChevronDown, Search } from 'lucide-react'
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { ChevronDown, Eye, EyeOff, Search } from 'lucide-react'
 import { cn } from '../../lib/cn'
 
 /** Kolom isian form: teks, area teks, pilihan. Focus = garis brand. */
@@ -27,6 +27,29 @@ export function TextField({ label, helper, error, className, ...rest }: FieldShe
   return (
     <Shell id={id} label={label} helper={helper} error={error} className={className}>
       <input id={id} className={fieldBase} {...rest} />
+    </Shell>
+  )
+}
+
+/** Kolom kata sandi dengan tombol untuk menampilkan / menyembunyikan isinya. */
+export function PasswordField({ label, helper, error, className, ...rest }: FieldShell & Omit<ComponentProps<'input'>, 'type'>) {
+  const id = useId()
+  const [lihat, setLihat] = useState(false)
+  return (
+    <Shell id={id} label={label} helper={helper} error={error} className={className}>
+      <div className="relative">
+        <input id={id} type={lihat ? 'text' : 'password'} className={cn(fieldBase, 'pr-12')} {...rest} />
+        <button
+          type="button"
+          onClick={() => setLihat((v) => !v)}
+          aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+          aria-pressed={lihat}
+          title={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+          className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-icon-secondary hover:bg-subtle hover:text-fg"
+        >
+          {lihat ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
+        </button>
+      </div>
     </Shell>
   )
 }
@@ -74,7 +97,7 @@ export function SearchInput({
   return (
     <label
       className={cn(
-        'flex items-center gap-2 rounded-full border border-line px-4 py-3 transition focus-within:border-line-brand',
+        'flex min-h-11 items-center gap-2 rounded-md border border-line px-4 py-2.5 transition focus-within:border-line-brand',
         tone === 'glass' ? 'bg-glass' : 'bg-page',
         className,
       )}

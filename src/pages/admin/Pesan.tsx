@@ -66,7 +66,7 @@ export default function Pesan() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={`Balas ${s.nama} lewat WhatsApp`}
-                    className="flex size-10 items-center justify-center rounded-full bg-accent text-fg-on-accent"
+                    className="flex size-11 items-center justify-center rounded-md bg-accent text-fg-on-accent"
                   >
                     <MessageCircle className="size-[18px]" />
                   </a>

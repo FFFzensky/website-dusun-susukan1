@@ -11,7 +11,9 @@ import { Modal, Toast } from '../../components/ui/Modal'
 import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { glassCard } from '../../components/ui/Cards'
 import type { Produk } from '../../data/content'
-import { usePendaftaran, useProduk } from '../../data/hooks'
+import { usePendaftaran, usePeta, useProduk } from '../../data/hooks'
+import { kategoriUmkm } from '../../data/konten'
+import { PilihLokasi } from '../../components/admin/PilihLokasi'
 import { newId } from '../../lib/store'
 import { cn } from '../../lib/cn'
 
@@ -63,7 +65,7 @@ export default function KelolaUMKM() {
           <span>
             Ada <b>{daftar.length}</b> pendaftaran usaha baru dari warga.
           </span>
-          <span className="font-medium text-fg-brand">Lihat →</span>
+          <span className="font-semibold text-fg-brand">Lihat pendaftaran</span>
         </Link>
       )}
 
@@ -109,8 +111,9 @@ export default function KelolaUMKM() {
                   )}
                 </div>
               </div>
-              <div className="px-3">
+              <div className="flex flex-wrap gap-2 px-3">
                 <StatusBadge p={p} />
+                {p.lat != null && p.lng != null && <Badge tone="neutral">Ada di peta</Badge>}
               </div>
               <div className="flex gap-2 border-t border-line px-3 py-2">
                 <Button variant="secondary" size="sm" icon={<Pencil />} className="flex-1" onClick={() => setEdit(p)}>
@@ -152,6 +155,15 @@ export default function KelolaUMKM() {
 
 function ProdukForm({ value, onClose, onSave }: { value: Produk; onClose: () => void; onSave: (p: Produk) => Promise<void> }) {
   const [p, setP] = useState(value)
+  const [peta] = usePeta()
+  const [semua] = useProduk()
+  // Patokan: tempat di peta + UMKM lain yang sudah punya penanda
+  const lain = [
+    ...peta.titik,
+    ...semua
+      .filter((o) => o.id !== p.id && o.lat != null && o.lng != null)
+      .map((o) => ({ nama: o.nama, kategori: kategoriUmkm, lat: o.lat as number, lng: o.lng as number })),
+  ]
   const [saving, setSaving] = useState(false)
   const set = <K extends keyof Produk>(k: K, v: Produk[K]) => setP((x) => ({ ...x, [k]: v }))
   const submit = async (e: FormEvent) => {
@@ -173,6 +185,25 @@ function ProdukForm({ value, onClose, onSave }: { value: Produk; onClose: () => 
           helper="Buka Google Maps, tekan lama lokasi toko → Bagikan → Salin link."
         />
         <Dropzone label="Foto toko / produk" value={p.foto} onChange={(v) => set('foto', v)} />
+        <div className="flex flex-col gap-1">
+          <p className="text-body-sm font-medium text-fg">Penanda di peta dusun (opsional)</p>
+          <PilihLokasi
+            value={p.lat != null && p.lng != null ? { lat: p.lat, lng: p.lng } : undefined}
+            kategori={kategoriUmkm}
+            lain={lain}
+            onPilih={(l) =>
+              setP((v) => ({
+                ...v,
+                lat: l.lat,
+                lng: l.lng,
+                // Toko yang diklik di Google Maps: nama & link ikut terisi
+                ...(l.gmaps ? { gmaps: l.gmaps } : {}),
+                ...(l.nama && !v.nama.trim() ? { nama: l.nama } : {}),
+              }))
+            }
+            onHapus={() => setP((v) => ({ ...v, lat: undefined, lng: undefined }))}
+          />
+        </div>
         <label className="flex items-center gap-2 text-body-sm text-fg">
           <input
             type="checkbox"
