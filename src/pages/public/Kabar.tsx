@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { PageHero } from '../../components/layout/PageHero'
 import { Section } from '../../components/layout/Section'
 import { SectionHeader } from '../../components/ui/SectionHeader'
@@ -45,6 +46,7 @@ export default function Kabar() {
   return (
     <>
       <PageHero
+        eyebrow="Kabar dusun"
         title="Kabar"
         accent="dusun"
         description={`Cerita kegiatan, agenda, dan momen warga ${site.namaDusun}.`}
@@ -69,7 +71,7 @@ export default function Kabar() {
                 {sorotan.judul}
               </h2>
               <p className="text-body md:text-body-lg text-fg-secondary">{sorotan.isi.split('\n')[0]}</p>
-              <ButtonLink to={`/kabar/${sorotan.id}`}>
+              <ButtonLink to={`/kabar/${sorotan.id}`} icon={<ArrowUpRight />}>
                 Baca selengkapnya
               </ButtonLink>
             </div>
@@ -123,7 +125,7 @@ export default function Kabar() {
                 onClick={() => setPage(n)}
                 aria-current={n === page ? 'page' : undefined}
                 className={cn(
-                  'min-h-10 rounded-[8px] border px-4 py-2 text-body-sm font-semibold transition',
+                  'rounded-full border px-4 py-2 text-body-sm font-medium transition',
                   n === page ? 'border-line bg-glass text-fg shadow-panel' : 'border-transparent text-fg-secondary hover:text-fg',
                 )}
               >
@@ -137,7 +139,7 @@ export default function Kabar() {
       <Section tone="subtle" id="galeri">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-8">
           <div className="flex flex-col gap-6">
-            <SectionHeader title="Kegiatan" accent="mendatang" />
+            <SectionHeader eyebrow="Agenda" title="Kegiatan" accent="mendatang" />
             {agenda.length === 0 && <p className="text-body text-fg-secondary">Belum ada kegiatan yang dijadwalkan.</p>}
             {agenda.map((a) => {
               const d = new Date(a.tanggal + 'T00:00:00')
@@ -164,7 +166,7 @@ export default function Kabar() {
           </div>
 
           <div className="flex flex-col gap-6">
-            <SectionHeader title="Album" accent="foto" />
+            <SectionHeader eyebrow="Galeri" title="Album" accent="foto" />
             {album.length === 0 && <p className="text-body text-fg-secondary">Belum ada album foto.</p>}
             <div className="grid grid-cols-2 gap-4">
               {album.map((al) => {

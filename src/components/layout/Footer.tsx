@@ -7,7 +7,7 @@ import { Logo } from './Logo'
 const TAHUN = new Date().getFullYear()
 
 const socialBtn =
-  'flex size-11 items-center justify-center rounded-md border border-line-glass-dark text-fg-on-dark transition hover:bg-white/10'
+  'flex size-10 items-center justify-center rounded-full border border-line-glass-dark bg-glass-dark text-fg-on-dark transition hover:bg-white/25'
 
 const jelajahi = [
   { label: 'Profil Dusun', to: '/profil' },
@@ -21,8 +21,7 @@ export function Footer() {
   const [site] = useSitus()
   const k = site.kontak
   return (
-    <footer className="bg-brand-strong text-fg-on-dark">
-      <div className="pembatas" aria-hidden />
+    <footer className="bg-brand-strong text-fg-on-dark dark:border-t dark:border-line">
       <div className="container-page flex flex-col gap-12 py-12 lg:py-16">
         <div className="grid gap-10 md:grid-cols-3 md:gap-16">
           <div className="flex flex-col gap-6">

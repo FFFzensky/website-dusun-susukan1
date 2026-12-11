@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { Badge } from './Badge'
 
 type SectionHeaderProps = {
+  eyebrow: string
   title: string
-  /** Kata kunci yang diberi garis putus-putus (motif garis batas dusun) */
   accent?: string
   description?: ReactNode
   align?: 'left' | 'center'
@@ -11,16 +12,45 @@ type SectionHeaderProps = {
   className?: string
 }
 
-/** Judul section: judul + kata kunci bergaris putus-putus + deskripsi. */
-export function SectionHeader({ title, accent, description, align = 'left', surface = 'light', className }: SectionHeaderProps) {
+/** Judul section: eyebrow + judul + kata aksen + deskripsi. */
+export function SectionHeader({
+  eyebrow,
+  title,
+  accent,
+  description,
+  align = 'left',
+  surface = 'light',
+  className,
+}: SectionHeaderProps) {
   const dark = surface === 'dark'
   return (
-    <div className={cn('flex max-w-[720px] flex-col gap-3', align === 'center' ? 'mx-auto items-center text-center' : 'items-start', className)}>
-      <h2 className={cn('font-display text-[30px] leading-[40px] font-bold tracking-[-0.6px] md:text-h1', dark ? 'text-fg-on-dark' : 'text-fg')}>
+    <div
+      className={cn(
+        'flex max-w-[720px] flex-col gap-4',
+        align === 'center' ? 'mx-auto items-center text-center' : 'items-start',
+        className,
+      )}
+    >
+      <Badge tone={dark ? 'onDark' : 'lime'}>{eyebrow}</Badge>
+      <h2
+        className={cn(
+          'text-[30px] leading-[38px] md:text-h1 font-display font-bold tracking-[-0.8px]',
+          dark ? 'text-fg-on-dark' : 'text-fg',
+        )}
+      >
         {title}
-        {accent && <span className="garis-batas"> {accent}</span>}
+        {accent && (
+          <>
+            {' '}
+            <span className={dark ? 'text-fg-on-brand-muted' : 'text-fg-brand'}>{accent}</span>
+          </>
+        )}
       </h2>
-      {description && <p className={cn('text-body md:text-body-lg', dark ? 'text-fg-on-dark-muted' : 'text-fg-secondary')}>{description}</p>}
+      {description && (
+        <p className={cn('text-body md:text-body-lg', dark ? 'text-fg-on-dark-muted' : 'text-fg-secondary')}>
+          {description}
+        </p>
+      )}
     </div>
   )
 }

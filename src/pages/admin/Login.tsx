@@ -1,9 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { Check, Lock, Moon, Sun } from 'lucide-react'
+import { ArrowRight, Check, Lock, Moon, Sun } from 'lucide-react'
 import { Logo } from '../../components/layout/Logo'
 import { Button, IconButton } from '../../components/ui/Button'
-import { PasswordField, TextField } from '../../components/ui/Form'
+import { TextField } from '../../components/ui/Form'
 import { kirimResetSandi, login, useAuthReady, useSession } from '../../lib/auth'
 import { firebaseAktif } from '../../lib/firebase'
 import { useTheme } from '../../lib/theme'
@@ -57,7 +57,7 @@ export default function Login() {
             <span className="text-fg-on-brand-muted">dari mana saja.</span>
           </p>
           <p className="max-w-[560px] text-body md:text-body-lg text-fg-on-dark-muted">
-            Panel admin website {site.namaDusun}. Perbarui berita, UMKM, peta, dan data penduduk dari HP atau laptop.
+            Panel admin website {site.namaDusun} — perbarui berita, produk UMKM, dan data penduduk dalam hitungan menit.
           </p>
         </div>
       </div>
@@ -86,9 +86,10 @@ export default function Login() {
           ) : (
             <TextField label="Nama pengguna" name="user" required autoComplete="username" placeholder="admin.susukan1" />
           )}
-          <PasswordField
+          <TextField
             label="Kata sandi"
             name="pass"
+            type="password"
             required
             autoComplete="current-password"
             placeholder="••••••••••"
@@ -118,7 +119,7 @@ export default function Login() {
               {info}
             </p>
           )}
-          <Button type="submit" className="w-full" disabled={proses || !ready}>
+          <Button type="submit" icon={<ArrowRight />} className="w-full" disabled={proses || !ready}>
             {proses ? 'Memeriksa…' : 'Masuk'}
           </Button>
           <p className="text-center text-body-sm text-fg-secondary">
@@ -126,7 +127,7 @@ export default function Login() {
           </p>
           {!firebaseAktif && (
             <p className="rounded-md bg-muted px-4 py-3 text-center text-body-sm text-fg-secondary">
-              Mode demo: data hanya tersimpan di browser ini.
+              Mode demo — data hanya tersimpan di browser ini.
             </p>
           )}
         </form>

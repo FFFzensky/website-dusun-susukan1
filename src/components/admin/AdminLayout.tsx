@@ -57,11 +57,10 @@ function SideItem({ item, onClick }: { item: Item; onClick?: () => void }) {
       onClick={onClick}
       className={({ isActive }) =>
         cn(
-          'relative flex h-11 items-center gap-3 rounded-md border p-3 text-body-sm transition',
-          // Halaman aktif: baris putih, huruf tebal, dan penanda kuning di kiri (bukan hanya beda warna)
+          'flex h-11 items-center gap-3 rounded-md border p-3 text-body-sm font-medium transition',
           isActive
-            ? 'border-line bg-glass font-bold text-fg before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r-[2px] before:bg-sun [&_svg]:text-icon-brand'
-            : 'border-transparent font-medium text-fg-secondary hover:bg-muted hover:text-fg',
+            ? 'border-line-glass bg-accent-soft text-fg [&_svg]:text-icon-brand'
+            : 'border-transparent text-fg-secondary hover:bg-muted hover:text-fg',
         )
       }
     >
@@ -138,7 +137,7 @@ export function AdminTopbar({ title, crumb, actions }: { title: string; crumb?: 
         <Link
           to="/admin/pesan"
           aria-label={`Notifikasi${unread ? `, ${unread} pesan belum dibaca` : ''}`}
-          className="relative flex size-11 items-center justify-center rounded-md border border-line bg-glass text-fg transition hover:bg-subtle"
+          className="relative flex size-10 items-center justify-center rounded-full border border-line bg-glass text-fg transition hover:bg-subtle"
         >
           <Bell className="size-[18px]" />
           {unread > 0 && <span className="absolute top-2 right-2 size-2 rounded-full bg-icon-danger" />}

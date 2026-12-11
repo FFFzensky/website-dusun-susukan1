@@ -58,7 +58,7 @@ export function Toast({ message, onDone }: { message: string | null; onDone: () 
   return (
     <div
       role="status"
-      className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-md bg-fg px-5 py-3 text-body-sm font-medium text-page shadow-raised"
+      className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-fg px-5 py-3 text-body-sm font-medium text-page shadow-raised"
     >
       {message}
     </div>

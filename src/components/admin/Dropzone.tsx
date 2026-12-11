@@ -53,7 +53,7 @@ export function Dropzone({
           <button
             type="button"
             onClick={() => onChange(undefined)}
-            className="absolute top-3 right-3 inline-flex min-h-10 items-center gap-1 rounded-md bg-black/70 px-3 py-1.5 text-body-sm font-medium text-white"
+            className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-body-sm font-medium text-white"
           >
             <X className="size-4" /> Ganti foto
           </button>
@@ -78,7 +78,7 @@ export function Dropzone({
             drag && 'brightness-95',
           )}
         >
-          <span className="flex size-12 items-center justify-center rounded-md bg-accent text-fg-on-accent">
+          <span className="flex size-12 items-center justify-center rounded-full bg-accent text-fg-on-accent">
             <Upload className="size-[22px]" />
           </span>
           <span className="text-body text-fg">

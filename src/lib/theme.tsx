@@ -38,21 +38,7 @@ export const useTheme = () => useContext(ThemeCtx)
 /** Saklar mode terang/gelap di header dan topbar admin. */
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const { theme, setTheme } = useTheme()
-  // Versi ringkas (HP): satu tombol yang menukar mode, agar nama dusun di header tidak terpotong
-  if (compact) {
-    const gelap = theme === 'dark'
-    return (
-      <button
-        type="button"
-        onClick={() => setTheme(gelap ? 'light' : 'dark')}
-        aria-label={gelap ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-        className="flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-glass text-fg hover:bg-subtle [&_svg]:size-[18px]"
-      >
-        {gelap ? <Sun aria-hidden /> : <Moon aria-hidden />}
-      </button>
-    )
-  }
-  const knob = compact ? 'size-10 [&_svg]:size-4' : 'size-10 [&_svg]:size-[18px]'
+  const knob = compact ? 'size-[28px] [&_svg]:size-[14px]' : 'size-8 [&_svg]:size-4'
   const item = (t: Theme, Icon: typeof Sun, label: string) => (
     <button
       type="button"
@@ -60,16 +46,16 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       aria-pressed={theme === t}
       aria-label={label}
       className={cn(
-        'flex items-center justify-center rounded-[8px] transition',
+        'flex items-center justify-center rounded-full transition',
         knob,
-        theme === t ? 'bg-glass text-fg shadow-panel' : 'text-icon-secondary hover:text-fg',
+        theme === t ? 'bg-accent text-fg-on-accent' : 'text-icon-secondary hover:text-fg',
       )}
     >
       <Icon aria-hidden />
     </button>
   )
   return (
-    <div className="flex shrink-0 items-center gap-0.5 rounded-md border border-line bg-subtle p-0.5">
+    <div className="flex shrink-0 items-center gap-1 rounded-full border border-line bg-muted p-1">
       {item('light', Sun, 'Mode terang')}
       {item('dark', Moon, 'Mode gelap')}
     </div>

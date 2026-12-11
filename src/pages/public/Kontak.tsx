@@ -46,6 +46,7 @@ export default function Kontak() {
   return (
     <>
       <PageHero
+        eyebrow="Kontak & layanan"
         title="Hubungi"
         accent="kami"
         description={`Pengurus ${site.namaDusun} siap membantu urusan surat pengantar, informasi, dan saran dari warga.`}
@@ -56,7 +57,7 @@ export default function Kontak() {
           {k.whatsapp && (
             <a href={waLink(k.whatsapp)} target="_blank" rel="noreferrer" className="flex">
               <InfoCard icon={<MessageCircle />} title="WhatsApp Kadus" className="flex-1 transition hover:-translate-y-0.5">
-                {k.telepon || k.whatsapp}, dibalas di jam layanan.
+                {k.telepon || k.whatsapp} — dibalas di jam layanan.
               </InfoCard>
             </a>
           )}
@@ -113,7 +114,7 @@ export default function Kontak() {
                   <a
                     href={`tel:${n.nomor.replace(/[^\d+]/g, '')}`}
                     aria-label={`Telepon ${n.nama}`}
-                    className="flex size-11 items-center justify-center rounded-md border border-line bg-glass text-icon-brand transition hover:bg-subtle"
+                    className="flex size-10 items-center justify-center rounded-full border border-line bg-glass text-icon-brand transition hover:bg-subtle"
                   >
                     <Phone className="size-[18px]" />
                   </a>
