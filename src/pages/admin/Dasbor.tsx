@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Eye, MessageCircle, Newspaper, Pencil, Plus, ShoppingBag, Upload, User, Users } from 'lucide-react'
 import { AdminTopbar } from '../../components/admin/AdminLayout'
-import { IsiDataDusun } from '../../components/admin/IsiDataDusun'
 import { Badge } from '../../components/ui/Badge'
 import { ButtonLink } from '../../components/ui/Button'
 import { StatCard, glassCard } from '../../components/ui/Cards'
@@ -101,8 +100,6 @@ export default function Dasbor() {
             </ButtonLink>
           </div>
         </div>
-
-        <IsiDataDusun />
 
         <div className="grid grid-cols-2 gap-4 md:gap-6 xl:grid-cols-4">
           <StatCard icon={<Eye />} value={formatNumber(bulanIni)} label="Kunjungan bulan ini" trend={`${formatNumber(bulanLalu)} bulan lalu`} />
