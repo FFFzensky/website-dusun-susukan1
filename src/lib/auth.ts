@@ -83,18 +83,34 @@ if (!firebaseAktif) {
       void signOut(auth!)
     }
     // Dipantau terus: kalau teknisi menonaktifkan akun, semua perangkatnya langsung keluar
-    berhenti = onSnapshot(
-      doc(db!, 'admins', user.uid),
-      (snap) => {
-        if (!snap.exists() && snap.metadata.fromCache) return // belum tersambung: tunggu jawaban server
-        const admin = snap.data() as DataAdmin | undefined
-        if (!admin || admin.aktif === false) return tolak('Akun ini sudah dinonaktifkan. Hubungi teknisi.')
-        current = buatSesi(user, admin)
-        ready = true
-        emit()
-      },
-      () => tolak('Sesi berakhir. Silakan masuk lagi.'),
-    )
+    let gagal = 0
+    let lepas = () => {}
+    let jeda: ReturnType<typeof setTimeout> | undefined
+    const pantau = () => {
+      lepas = onSnapshot(
+        doc(db!, 'admins', user.uid),
+        (snap) => {
+          if (!snap.exists() && snap.metadata.fromCache) return // belum tersambung: tunggu jawaban server
+          const admin = snap.data() as DataAdmin | undefined
+          if (!admin || admin.aktif === false) return tolak('Akun ini sudah dinonaktifkan. Hubungi teknisi.')
+          if (!snap.metadata.fromCache) gagal = 0
+          current = buatSesi(user, admin)
+          ready = true
+          emit()
+        },
+        (err) => {
+          // Gangguan sesaat bukan tanda akun dicabut: coba lagi dulu sebelum mengeluarkan pengguna
+          console.error('[sesi]', err)
+          if (++gagal > 3) tolak('Sesi berakhir. Silakan masuk lagi.')
+          else jeda = setTimeout(pantau, gagal * 1000)
+        },
+      )
+    }
+    berhenti = () => {
+      clearTimeout(jeda)
+      lepas()
+    }
+    pantau()
   })
 }
 

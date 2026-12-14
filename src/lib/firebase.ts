@@ -3,7 +3,7 @@ import {
   connectFirestoreEmulator,
   initializeFirestore,
   persistentLocalCache,
-  persistentMultipleTabManager,
+  persistentSingleTabManager,
   type Firestore,
 } from 'firebase/firestore'
 
@@ -32,7 +32,10 @@ if (firebaseAktif) {
   app = initializeApp(konfigurasi)
   db = initializeFirestore(app, {
     // Simpan salinan data di browser supaya kunjungan berikutnya langsung tampil.
-    localCache: pakaiEmulator ? undefined : persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    // Jangan pakai persistentMultipleTabManager: semua tab jadi berbagi satu koneksi milik satu tab.
+    // Kalau tab itu belum login, tab admin ikut ditolak server dan login gagal / keluar sendiri.
+    // Dengan single tab, tab kedua dst. memakai koneksi sendiri (salinannya hanya di memori).
+    localCache: pakaiEmulator ? undefined : persistentLocalCache({ tabManager: persistentSingleTabManager({}) }),
   })
   if (pakaiEmulator) {
     connectFirestoreEmulator(db, '127.0.0.1', 8080)
