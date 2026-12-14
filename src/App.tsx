@@ -26,6 +26,7 @@ const EditProfil = lazy(() => import('./pages/admin/EditProfil'))
 const EditPotensi = lazy(() => import('./pages/admin/EditPotensi'))
 const EditGaleri = lazy(() => import('./pages/admin/EditGaleri'))
 const EditPengurus = lazy(() => import('./pages/admin/EditPengurus'))
+const KelolaAkun = lazy(() => import('./pages/admin/KelolaAkun'))
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })))
 
 export default function App() {
@@ -62,6 +63,7 @@ export default function App() {
             <Route path="potensi" element={<EditPotensi />} />
             <Route path="galeri" element={<EditGaleri />} />
             <Route path="pengurus" element={<EditPengurus />} />
+            <Route path="akun" element={<KelolaAkun />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         </Routes>

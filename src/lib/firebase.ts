@@ -19,6 +19,8 @@ const config = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
+export const konfigurasi = { ...config, apiKey: config.apiKey || 'demo-key' }
+
 export const pakaiEmulator = import.meta.env.VITE_FIREBASE_EMULATOR === 'true'
 
 export const firebaseAktif = Boolean(config.projectId)
@@ -27,7 +29,7 @@ let app: FirebaseApp | null = null
 let db: Firestore | null = null
 
 if (firebaseAktif) {
-  app = initializeApp({ ...config, apiKey: config.apiKey || 'demo-key' })
+  app = initializeApp(konfigurasi)
   db = initializeFirestore(app, {
     // Simpan salinan data di browser supaya kunjungan berikutnya langsung tampil.
     localCache: pakaiEmulator ? undefined : persistentLocalCache({ tabManager: persistentMultipleTabManager() }),

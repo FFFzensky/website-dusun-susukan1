@@ -15,6 +15,7 @@ import {
   Sprout,
   Sun,
   User,
+  UserCog,
   Users,
   X,
   type LucideIcon,
@@ -22,7 +23,7 @@ import {
 import { Logo } from '../layout/Logo'
 import { IconButton } from '../ui/Button'
 import { SearchInput } from '../ui/Form'
-import { logout, useAuthReady, useSession } from '../../lib/auth'
+import { labelPeran, logout, useAuthReady, useSession } from '../../lib/auth'
 import { useTheme } from '../../lib/theme'
 import { useKontenSiap, useProduk, useSaran, useSemuaBerita } from '../../data/hooks'
 import { cn } from '../../lib/cn'
@@ -41,6 +42,7 @@ export const menuAdmin: Item[] = [
   { to: '/admin/pesan', label: 'Pesan Masuk', icon: MessageCircle },
 ]
 const menuSistem: Item[] = [{ to: '/admin/pengaturan', label: 'Pengaturan', icon: Settings }]
+const menuTeknisi: Item[] = [...menuSistem, { to: '/admin/akun', label: 'Kelola akun', icon: UserCog }]
 
 const bottomNav: Item[] = [
   { to: '/admin', label: 'Dasbor', icon: LayoutDashboard, end: true },
@@ -84,7 +86,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
       <nav className="flex flex-col gap-1" aria-label="Sistem">
         <p className="mb-1 text-caption text-fg-secondary">Sistem</p>
-        {menuSistem.map((it) => (
+        {(session?.peran === 'teknisi' ? menuTeknisi : menuSistem).map((it) => (
           <SideItem key={it.to} item={it} onClick={onNavigate} />
         ))}
       </nav>
@@ -93,7 +95,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <span className="size-10 shrink-0 rounded-full bg-muted" aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col text-body-sm">
           <span className="truncate font-medium text-fg">{session?.nama}</span>
-          <span className="truncate text-fg-secondary">Admin Dusun</span>
+          <span className="truncate text-fg-secondary">{labelPeran[session?.peran ?? 'admin']}</span>
         </div>
         <IconButton
           aria-label="Keluar"

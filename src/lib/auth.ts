@@ -9,9 +9,11 @@ import {
   setPersistence,
   signInWithEmailAndPassword,
   signOut,
+  type User,
 } from 'firebase/auth'
-import { doc, getDoc } from 'firebase/firestore'
+import { doc, getDoc, onSnapshot } from 'firebase/firestore'
 import { app, db, firebaseAktif, pakaiEmulator } from './firebase'
+import { laporError } from './store'
 
 const auth = app ? getAuth(app) : null
 if (auth && pakaiEmulator) connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
@@ -20,15 +22,30 @@ if (auth && pakaiEmulator) connectAuthEmulator(auth, 'http://127.0.0.1:9099', { 
  * Login admin.
  *
  * - Firebase aktif: login pakai Firebase Authentication (email + kata sandi).
- *   Akun hanya dianggap admin kalau ada dokumen `admins/{uid}` di Firestore
- *   (dibuat manual oleh pemilik proyek — lihat README). Aturan keamanan Firestore
- *   juga memeriksa hal yang sama, jadi data tidak bisa diubah tanpa akun admin.
+ *   Akun hanya dianggap admin kalau ada dokumen `admins/{uid}` yang aktif di Firestore.
+ *   Akun dibuat teknisi lewat menu Kelola akun (teknisi pertama: lihat SETUP-FIREBASE.md).
+ *   Aturan keamanan Firestore memeriksa hal yang sama, jadi data tidak bisa diubah tanpa izin.
+ *   Satu akun boleh masuk di banyak perangkat; perubahan peran/status langsung berlaku di semuanya.
  *
  * - Mode demo: nama pengguna & sandi dari `.env.local` (VITE_ADMIN_USER/VITE_ADMIN_PASS).
  *   Hanya untuk mencoba — BUKAN pengamanan sungguhan.
  */
 
-export type Session = { uid: string; nama: string; email: string }
+export type Peran = 'admin' | 'teknisi'
+export const labelPeran: Record<Peran, string> = { admin: 'Admin dusun', teknisi: 'Teknisi' }
+
+export type Session = { uid: string; nama: string; email: string; peran: Peran }
+
+type DataAdmin = { nama?: string; peran?: Peran; aktif?: boolean }
+
+function buatSesi(user: User, admin: DataAdmin): Session {
+  return {
+    uid: user.uid,
+    email: user.email ?? '',
+    nama: admin.nama || user.email || 'Admin',
+    peran: admin.peran === 'teknisi' ? 'teknisi' : 'admin',
+  }
+}
 
 const DEMO_USER = import.meta.env.VITE_ADMIN_USER || 'admin.susukan1'
 const DEMO_PASS = import.meta.env.VITE_ADMIN_PASS || 'susukan1'
@@ -42,38 +59,50 @@ const emit = () => listeners.forEach((l) => l())
 if (!firebaseAktif) {
   try {
     const raw = sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY)
-    current = raw ? (JSON.parse(raw) as Session) : null
+    current = raw ? { ...(JSON.parse(raw) as Session), peran: 'teknisi' } : null
   } catch {
     current = null
   }
 } else if (auth) {
-  onAuthStateChanged(auth, async (user) => {
+  let berhenti: (() => void) | undefined
+  onAuthStateChanged(auth, (user) => {
+    berhenti?.()
+    berhenti = undefined
     if (!user) {
       current = null
-    } else {
-      const admin = await cekAdmin(user.uid)
-      current = admin ? { uid: user.uid, email: user.email ?? '', nama: admin.nama || user.email || 'Admin' } : null
-      if (!admin) await signOut(auth!)
+      ready = true
+      emit()
+      return
     }
-    ready = true
-    emit()
+    const tolak = (pesan: string) => {
+      const tadinyaMasuk = current !== null
+      current = null
+      ready = true
+      emit()
+      if (tadinyaMasuk) laporError(pesan)
+      void signOut(auth!)
+    }
+    // Dipantau terus: kalau teknisi menonaktifkan akun, semua perangkatnya langsung keluar
+    berhenti = onSnapshot(
+      doc(db!, 'admins', user.uid),
+      (snap) => {
+        if (!snap.exists() && snap.metadata.fromCache) return // belum tersambung: tunggu jawaban server
+        const admin = snap.data() as DataAdmin | undefined
+        if (!admin || admin.aktif === false) return tolak('Akun ini sudah dinonaktifkan. Hubungi teknisi.')
+        current = buatSesi(user, admin)
+        ready = true
+        emit()
+      },
+      () => tolak('Sesi berakhir. Silakan masuk lagi.'),
+    )
   })
-}
-
-async function cekAdmin(uid: string): Promise<{ nama?: string } | null> {
-  try {
-    const snap = await getDoc(doc(db!, 'admins', uid))
-    return snap.exists() ? (snap.data() as { nama?: string }) : null
-  } catch {
-    return null
-  }
 }
 
 /** Kembalikan pesan error (string) kalau gagal, atau null kalau berhasil. */
 export async function login(user: string, pass: string, ingat: boolean): Promise<string | null> {
   if (!firebaseAktif || !auth) {
     if (user.trim() !== DEMO_USER || pass !== DEMO_PASS) return 'Nama pengguna atau kata sandi salah.'
-    current = { uid: 'demo', email: DEMO_USER, nama: '[Nama Admin]' }
+    current = { uid: 'demo', email: DEMO_USER, nama: '[Nama Admin]', peran: 'teknisi' }
     try {
       ;(ingat ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(current))
     } catch {
@@ -85,12 +114,12 @@ export async function login(user: string, pass: string, ingat: boolean): Promise
   try {
     await setPersistence(auth, ingat ? browserLocalPersistence : browserSessionPersistence)
     const cred = await signInWithEmailAndPassword(auth, user.trim(), pass)
-    const admin = await cekAdmin(cred.user.uid)
-    if (!admin) {
+    const admin = (await getDoc(doc(db!, 'admins', cred.user.uid))).data() as DataAdmin | undefined
+    if (!admin || admin.aktif === false) {
       await signOut(auth)
-      return 'Akun ini belum terdaftar sebagai admin dusun.'
+      return admin ? 'Akun ini dinonaktifkan. Hubungi teknisi.' : 'Akun ini belum terdaftar sebagai admin dusun.'
     }
-    current = { uid: cred.user.uid, email: cred.user.email ?? '', nama: admin.nama || cred.user.email || 'Admin' }
+    current = buatSesi(cred.user, admin)
     ready = true
     emit()
     return null
@@ -99,7 +128,7 @@ export async function login(user: string, pass: string, ingat: boolean): Promise
     if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found'))
       return 'Email atau kata sandi salah.'
     if (code.includes('too-many-requests')) return 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.'
-    if (code.includes('network')) return 'Tidak tersambung ke internet.'
+    if (code.includes('network') || code.includes('unavailable')) return 'Tidak tersambung ke internet.'
     return 'Gagal masuk. Coba lagi.'
   }
 }

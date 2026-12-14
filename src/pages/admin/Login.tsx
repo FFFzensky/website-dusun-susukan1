@@ -122,7 +122,7 @@ export default function Login() {
             {proses ? 'Memeriksa…' : 'Masuk'}
           </Button>
           <p className="text-center text-body-sm text-fg-secondary">
-            Belum punya akun? Hubungi Kepala Dusun untuk dibuatkan akses.
+            Belum punya akun? Hubungi teknisi website untuk dibuatkan akses.
           </p>
           {!firebaseAktif && (
             <p className="rounded-md bg-muted px-4 py-3 text-center text-body-sm text-fg-secondary">

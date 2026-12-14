@@ -2,23 +2,44 @@ rules_version = '2';
 
 // Aturan keamanan database website Dusun Susukan 1.
 // - Pengunjung boleh MEMBACA konten publik dan MENGIRIM saran / pendaftaran usaha.
-// - Hanya akun yang terdaftar di koleksi `admins/{uid}` yang boleh MENGUBAH data.
+// - Hanya akun aktif di koleksi `admins/{uid}` yang boleh MENGUBAH data.
+// - Hanya akun dengan peran `teknisi` yang boleh menambah dan mengelola akun.
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function akunSaya() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
     function isAdmin() {
       return request.auth != null
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && akunSaya().get('aktif', true) == true;
+    }
+    function isTeknisi() {
+      return isAdmin() && akunSaya().get('peran', 'admin') == 'teknisi';
     }
 
     function str(v, max) {
       return v is string && v.size() <= max;
     }
 
-    // Daftar admin: dibuat manual lewat Firebase Console, tidak bisa diubah dari website.
+    // Akun admin & teknisi. Teknisi pertama ditetapkan lewat Firebase Console.
+    function akunValid(d) {
+      return d.keys().hasOnly(['nama', 'email', 'peran', 'aktif', 'dibuat'])
+        && str(d.nama, 80) && d.nama.size() > 0
+        && str(d.get('email', ''), 200)
+        && d.peran in ['admin', 'teknisi']
+        && d.aktif is bool
+        && d.get('dibuat', 0) is int;
+    }
     match /admins/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
-      allow write: if false;
+      allow read: if request.auth != null && (request.auth.uid == uid || isTeknisi());
+      allow create: if isTeknisi() && akunValid(request.resource.data);
+      // Teknisi tidak bisa menurunkan / menonaktifkan dirinya sendiri, supaya selalu ada yang memegang akses.
+      allow update: if isTeknisi() && akunValid(request.resource.data)
+        && request.resource.data.get('email', '') == resource.data.get('email', '')
+        && (uid != request.auth.uid || (request.resource.data.peran == 'teknisi' && request.resource.data.aktif == true));
+      allow delete: if false;
     }
 
     // Berita: publik hanya bisa membaca yang sudah terbit.

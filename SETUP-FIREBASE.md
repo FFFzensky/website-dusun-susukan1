@@ -22,13 +22,26 @@ VITE_FIREBASE_APP_ID=...
 
 Ganti juga `demo-susukan1` di `.firebaserc` dengan `projectId` Anda.
 
-## 3. Buat akun admin
+## 3. Buat akun teknisi pertama
 
-1. **Authentication → Users → Add user** → isi email & kata sandi admin.
+1. **Authentication → Users → Add user** → isi email & kata sandi teknisi.
 2. Salin **User UID** akun itu.
-3. **Firestore → Start collection** → nama koleksi `admins` → *Document ID* = UID tadi → tambah field `nama` (string), mis. `Pak Dukuh`.
+3. **Firestore → Start collection** → nama koleksi `admins` → *Document ID* = UID tadi → tambah field:
+   - `nama` (string), mis. `Teknisi`
+   - `email` (string), email akun itu
+   - `peran` (string) = `teknisi`
+   - `aktif` (boolean) = `true`
 
-Ulangi untuk setiap admin. Akun yang tidak ada di koleksi `admins` tidak bisa masuk atau mengubah data.
+Akun berikutnya dibuat teknisi dari website: **/login → Kelola akun → Tambah akun**.
+
+| Peran | Mengubah isi website | Mengelola akun |
+|---|---|---|
+| Admin dusun | Ya | Tidak |
+| Teknisi | Ya | Ya |
+
+- Satu akun boleh dipakai di banyak perangkat sekaligus.
+- Akun tidak dihapus, tapi dinonaktifkan: semua perangkatnya langsung keluar dan bisa diaktifkan lagi.
+- Akun yang tidak ada di koleksi `admins` tidak bisa masuk atau mengubah data.
 
 ## 4. Pasang aturan keamanan & deploy
 

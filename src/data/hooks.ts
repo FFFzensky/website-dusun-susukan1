@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { firebaseAktif } from '../lib/firebase'
 import { bulat6, dariGambar } from '../lib/geo'
+import type { Akun } from '../lib/akun'
 import { useCollection, useDocument } from '../lib/store'
 import { kosongKegiatan, kosongPenduduk, kosongPeta, kosongPotensi, kosongProfil, kosongSitus } from './kosong'
 import { seedBerita, seedProduk, type Berita, type Produk } from './content'
@@ -34,7 +35,7 @@ import {
  *   konten/kegiatan         galeri beranda, album, agenda
  *   konten/peta             embed Google My Maps & daftar tempat
  *   konten/penduduk         data kependudukan
- *   admins/{uid}            daftar akun admin (dibuat manual di Firebase Console)
+ *   admins/{uid}            akun admin & teknisi (dikelola teknisi lewat menu Kelola akun)
  */
 
 /** Data contoh hanya dipakai di mode demo. Dengan Firebase, yang belum diisi tetap kosong. */
@@ -128,4 +129,15 @@ const kosongDaftar: Pendaftaran[] = []
 export function usePendaftaran() {
   const [data, set] = useCollection<Pendaftaran>('pendaftaran', kosongDaftar)
   return [useMemo(() => terbaru(data), [data]), set] as const
+}
+
+const kosongAkun: Akun[] = []
+/** Hanya untuk teknisi (akun lain ditolak server). Teknisi di atas, lalu urut nama. */
+export function useAkun() {
+  const [data, , loaded] = useCollection<Akun>('admins', kosongAkun)
+  const urut = useMemo(
+    () => [...data].sort((a, b) => Number(b.peran === 'teknisi') - Number(a.peran === 'teknisi') || a.nama.localeCompare(b.nama)),
+    [data],
+  )
+  return [urut, loaded] as const
 }
