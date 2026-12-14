@@ -44,7 +44,14 @@ jobs:
       # Tanpa 404.html, membuka langsung /profil atau /kabar/xxx akan error 404.
       # Menyalin index.html jadi 404.html membuat React Router tetap bekerja.
       - name: Siapkan fallback SPA
-        run: cp dist/index.html dist/404.html
+        run: |
+          cp dist/index.html dist/404.html
+          # 404.html menampilkan halaman dengan benar, tapi statusnya tetap 404 (muncul di konsol,
+          # dan Google tidak mengindeksnya). Dengan profil.html dst., alamat /profil berstatus 200.
+          # Kalau menambah halaman publik di src/App.tsx, tambahkan juga di sini.
+          for h in profil data-penduduk potensi peta kabar kontak cari login; do
+            cp dist/index.html "dist/$h.html"
+          done
 
       - uses: actions/upload-pages-artifact@v5
         with:
