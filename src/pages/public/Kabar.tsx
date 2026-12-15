@@ -67,10 +67,10 @@ export default function Kabar() {
                   {tanggalPanjang(sorotan.tanggal)} · {menitBaca(sorotan.isi)} menit baca
                 </span>
               </div>
-              <h2 className="font-display text-[28px] leading-[36px] font-bold tracking-[-0.8px] text-fg md:text-h1">
+              <h2 className="font-display text-[28px] leading-[36px] font-bold tracking-[-0.8px] text-fg md:text-h2">
                 {sorotan.judul}
               </h2>
-              <p className="text-body md:text-body-lg text-fg-secondary">{sorotan.isi.split('\n')[0]}</p>
+              <p className="text-body md:text-body-lg text-fg-secondary">{sorotan.ringkasan || sorotan.isi.split('\n')[0]}</p>
               <ButtonLink to={`/kabar/${sorotan.id}`} icon={<ArrowUpRight />}>
                 Baca selengkapnya
               </ButtonLink>

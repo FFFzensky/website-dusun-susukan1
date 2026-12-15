@@ -3,6 +3,8 @@
  * Diubah lewat panel admin → Berita / UMKM.
  */
 
+export type FotoBerita = { foto: string; keterangan: string }
+
 export type Berita = {
   id: string
   judul: string
@@ -11,6 +13,10 @@ export type Berita = {
   kategori: string
   tanggal: string // YYYY-MM-DD
   foto?: string
+  /** Keterangan di bawah foto utama */
+  keteranganFoto?: string
+  /** Foto tambahan di bawah isi berita */
+  galeri?: FotoBerita[]
   status: 'Terbit' | 'Draf'
   penulis: string
   /** Tampil sebagai berita sorotan di halaman Kabar Dusun */

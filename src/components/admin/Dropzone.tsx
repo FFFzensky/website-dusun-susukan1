@@ -1,15 +1,17 @@
 import { useRef, useState } from 'react'
-import { ImagePlus, Upload, X } from 'lucide-react'
+import { ClipboardPaste, ImagePlus, Upload, X } from 'lucide-react'
 import { compressImage } from '../../lib/image'
 import { simpanFoto, useFotoUrl } from '../../lib/media'
 import { pesanError } from '../../lib/store'
 import { cn } from '../../lib/cn'
+import { bisaBacaClipboard, useBacaClipboard, useTempelFoto } from './tempelFoto'
 
 function useUnggah(onChange: (ref: string | undefined) => void) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const baca = useBacaClipboard()
   const handle = async (file?: File) => {
-    if (!file) return
+    if (!file || busy) return
     setError('')
     setBusy(true)
     try {
@@ -22,7 +24,15 @@ function useUnggah(onChange: (ref: string | undefined) => void) {
       setBusy(false)
     }
   }
-  return { handle, error, busy }
+  const tempel = async () => {
+    setError('')
+    try {
+      await handle(await baca())
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+  return { handle, tempel, error, busy }
 }
 
 /** Kotak unggah foto besar: seret file ke sini atau pilih file. */
@@ -37,11 +47,12 @@ export function Dropzone({
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [drag, setDrag] = useState(false)
-  const { handle, error, busy } = useUnggah(onChange)
+  const { handle, tempel, error, busy } = useUnggah(onChange)
   const url = useFotoUrl(value)
+  const kotak = useTempelFoto<HTMLDivElement>({ utama: true, kosong: !value, terima: handle })
 
   return (
-    <div className="flex flex-col gap-2">
+    <div ref={kotak} className="flex flex-col gap-2">
       <span className="text-body-sm font-medium text-fg">{label}</span>
       {value ? (
         <div className="relative overflow-hidden rounded-lg border border-line bg-muted">
@@ -86,11 +97,22 @@ export function Dropzone({
               'Mengunggah foto…'
             ) : (
               <>
-                Seret foto ke sini atau <span className="font-semibold text-fg-brand">pilih file</span>
+                Seret foto ke sini, tempel dengan <span className="font-semibold">Ctrl+V</span>, atau{' '}
+                <span className="font-semibold text-fg-brand">pilih file</span>
               </>
             )}
           </span>
           <span className="text-body-sm text-fg-secondary">JPG, PNG, atau WebP. Foto otomatis diubah ke WebP. Disarankan foto mendatar.</span>
+        </button>
+      )}
+      {!value && bisaBacaClipboard && (
+        <button
+          type="button"
+          onClick={tempel}
+          disabled={busy}
+          className="inline-flex items-center gap-2 self-start py-1 text-body-sm font-medium text-fg-brand hover:underline disabled:opacity-50"
+        >
+          <ClipboardPaste className="size-4" aria-hidden /> Tempel gambar yang sudah disalin
         </button>
       )}
       <input
@@ -121,10 +143,11 @@ export function FotoKecil({
   round?: boolean
 }) {
   const input = useRef<HTMLInputElement>(null)
-  const { handle, error, busy } = useUnggah(onChange)
+  const { handle, tempel, error, busy } = useUnggah(onChange)
   const url = useFotoUrl(value)
+  const kotak = useTempelFoto<HTMLDivElement>({ utama: false, kosong: !value, terima: handle })
   return (
-    <div className="flex items-center gap-3">
+    <div ref={kotak} className="flex items-center gap-3">
       <button
         type="button"
         onClick={() => input.current?.click()}
@@ -144,6 +167,17 @@ export function FotoKecil({
           <button type="button" className="font-medium text-fg-brand hover:underline" onClick={() => input.current?.click()}>
             {busy ? 'Mengunggah…' : value ? 'Ganti' : 'Unggah'}
           </button>
+          {bisaBacaClipboard && (
+            <button
+              type="button"
+              className="font-medium text-fg-brand hover:underline disabled:opacity-50"
+              title="Tempel gambar yang sudah disalin (atau arahkan kursor ke sini lalu Ctrl+V)"
+              disabled={busy}
+              onClick={tempel}
+            >
+              Tempel
+            </button>
+          )}
           {value && (
             <button type="button" className="font-medium text-fg-danger hover:underline" onClick={() => onChange(undefined)}>
               Hapus

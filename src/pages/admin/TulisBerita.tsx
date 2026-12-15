@@ -3,14 +3,15 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Check, Send, Trash2 } from 'lucide-react'
 import { AdminPage } from '../../components/admin/AdminLayout'
 import { ConfirmDelete } from '../../components/admin/Confirm'
-import { Dropzone } from '../../components/admin/Dropzone'
+import { Dropzone, FotoKecil } from '../../components/admin/Dropzone'
+import { ListEditor } from '../../components/admin/Editor'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { SelectField, TextArea, TextField } from '../../components/ui/Form'
 import { Photo } from '../../components/ui/PhotoPlaceholder'
 import { Toast } from '../../components/ui/Modal'
 import { glassCard } from '../../components/ui/Cards'
-import { kategoriBerita, type Berita } from '../../data/content'
+import { kategoriBerita, type Berita, type FotoBerita } from '../../data/content'
 import { useSemuaBerita } from '../../data/hooks'
 import { newId } from '../../lib/store'
 import { cn } from '../../lib/cn'
@@ -58,7 +59,12 @@ export default function TulisBerita() {
       return
     }
     setErr('')
-    const next: Berita = { ...form, status, ringkasan: form.ringkasan.trim() || ringkas(form.isi) }
+    const next: Berita = {
+      ...form,
+      status,
+      ringkasan: form.ringkasan.trim() || ringkas(form.isi),
+      galeri: (form.galeri ?? []).filter((g) => g.foto), // baris tanpa foto tidak disimpan
+    }
     setSaving(true)
     const ok = await setBerita((prev) => (prev.some((b) => b.id === next.id) ? prev.map((b) => (b.id === next.id ? next : b)) : [next, ...prev]))
     setSaving(false)
@@ -102,6 +108,7 @@ export default function TulisBerita() {
             value={form.isi}
             onChange={(e) => set('isi', e.target.value)}
             placeholder="Tulis isi berita. Pisahkan paragraf dengan baris kosong."
+            helper="Satu baris pendek tanpa titik di akhir otomatis menjadi subjudul."
           />
           <TextField
             label="Ringkasan (opsional)"
@@ -112,6 +119,33 @@ export default function TulisBerita() {
             helper="Tampil di kartu berita."
           />
           <Dropzone value={form.foto} onChange={(v) => set('foto', v)} />
+          {form.foto && (
+            <TextField
+              label="Keterangan foto utama (opsional)"
+              value={form.keteranganFoto ?? ''}
+              maxLength={200}
+              onChange={(e) => set('keteranganFoto', e.target.value)}
+            />
+          )}
+          <div className="flex flex-col gap-3">
+            <div>
+              <p className="text-body-sm font-medium text-fg">Foto lainnya (opsional)</p>
+              <p className="text-body-sm text-fg-secondary">Tampil di bawah isi berita.</p>
+            </div>
+            <ListEditor<FotoBerita>
+              items={form.galeri ?? []}
+              onChange={(v) => set('galeri', v)}
+              blank={() => ({ foto: '', keterangan: '' })}
+              addLabel="Tambah foto"
+              max={10}
+              render={(g, ubah) => (
+                <div className="flex flex-col gap-3">
+                  <FotoKecil label="Foto" value={g.foto} onChange={(v) => ubah({ foto: v ?? '' })} />
+                  <TextField label="Keterangan" value={g.keterangan} maxLength={200} onChange={(e) => ubah({ keterangan: e.target.value })} />
+                </div>
+              )}
+            />
+          </div>
         </div>
 
         <div className="flex flex-col gap-6 xl:w-[360px] xl:shrink-0">
