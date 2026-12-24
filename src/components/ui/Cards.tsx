@@ -163,9 +163,9 @@ export function NewsCard({
 }
 
 /** Kartu pengurus: foto bulat, nama, jabatan (badge). */
-export function PersonCard({ name, role, photo }: { name: string; role: string; photo?: string }) {
+export function PersonCard({ name, role, photo, className }: { name: string; role: string; photo?: string; className?: string }) {
   return (
-    <div className={cn(glassCard, 'flex min-w-0 flex-col items-center gap-3 p-6 text-center')}>
+    <div className={cn(glassCard, 'flex min-w-0 flex-col items-center gap-3 p-6 text-center', className)}>
       <Photo src={photo} rounded="rounded-full" className="size-24" showIcon={false} label={undefined} />
       <p className="text-body font-semibold text-fg">{name}</p>
       <Badge dot={false}>{role}</Badge>

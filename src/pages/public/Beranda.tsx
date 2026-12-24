@@ -368,9 +368,16 @@ function PengurusSection() {
         accent="melayani"
         description={`Kenali pengurus ${site.namaDusun} dan lembaga warganya.`}
       />
-      <div className="mt-8 grid grid-cols-2 gap-4 md:mt-12 md:grid-cols-3 md:gap-6 lg:grid-cols-5">
+      {/* Flex + rata tengah: berapa pun jumlahnya, baris yang tidak penuh tetap di tengah */}
+      <div className="mt-8 flex flex-wrap justify-center gap-4 md:mt-12 md:gap-6">
         {pengurus.map((p, i) => (
-          <PersonCard key={i} name={p.nama} role={p.jabatan} photo={p.foto} />
+          <PersonCard
+            key={i}
+            name={p.nama}
+            role={p.jabatan}
+            photo={p.foto}
+            className="w-[calc((100%-1rem)/2)] md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-6rem)/5)]"
+          />
         ))}
       </div>
     </Section>

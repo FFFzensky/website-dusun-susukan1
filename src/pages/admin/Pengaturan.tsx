@@ -13,7 +13,7 @@ import { Tabs } from '../../components/ui/Tabs'
 import { seedBerita, seedProduk } from '../../data/content'
 import { useKegiatan, usePenduduk, usePeta, usePotensi, useProduk, useProfil, useSemuaBerita, useSitus } from '../../data/hooks'
 import { buangContoh, dokumenContoh } from '../../data/kosong'
-import { batasPapan, kategoriPeta, pusatDusun, titikPapan } from '../../data/konten'
+import { batasPapan, kategoriPeta, pusatDusun } from '../../data/konten'
 import { firebaseAktif } from '../../lib/firebase'
 import { sama } from '../../lib/sama'
 import { resetStored } from '../../lib/store'
@@ -158,15 +158,6 @@ function PetaEditor() {
         title="Tempat penting"
         desc="Daftar & penanda di halaman Peta (bisa dicari & difilter per kategori). Penanda hijau untuk fasilitas, oranye untuk tokoh masyarakat."
       >
-        <div className="flex flex-col gap-3 rounded-lg border border-line bg-subtle p-4 sm:flex-row sm:items-center">
-          <p className="flex-1 text-body-sm text-fg-secondary">
-            Isi otomatis dengan 10 fasilitas (1–10) dan 8 tokoh masyarakat (A–H) dari Papan Peta Informasi Susukan 1, lengkap dengan link & koordinat
-            Google Maps. Daftar yang ada sekarang akan diganti; belum tersimpan sebelum menekan Simpan.
-          </p>
-          <Button variant="secondary" icon={<MapPinned />} onClick={() => ubah((d) => (d.titik = structuredClone(titikPapan)))}>
-            Isi dari papan peta
-          </Button>
-        </div>
         <ListEditor
           items={draft.titik}
           onChange={(v) => ubah((d) => (d.titik = v))}
